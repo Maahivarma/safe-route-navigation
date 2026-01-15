@@ -1,0 +1,4075 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_d2e49a4a37be3829ead22cdd855d03f7 {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <style>
+                .route-selector-container {
+                    position: absolute;
+                    top: 20px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    z-index: 1000;
+                    background: white;
+                    border-radius: 12px;
+                    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+                    padding: 12px 16px;
+                    display: flex;
+                    align-items: center;
+                    gap: 16px;
+                    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+                    min-width: 280px;
+                    max-width: 90%;
+                }
+
+                .route-selector-label {
+                    font-size: 14px;
+                    font-weight: 500;
+                    color: #333;
+                    white-space: nowrap;
+                }
+
+                .route-toggle-group {
+                    display: flex;
+                    background: #f0f0f0;
+                    border-radius: 8px;
+                    padding: 4px;
+                    gap: 4px;
+                    position: relative;
+                }
+
+                .route-option {
+                    position: relative;
+                    flex: 1;
+                }
+
+                .route-option input[type="radio"] {
+                    position: absolute;
+                    opacity: 0;
+                    width: 0;
+                    height: 0;
+                }
+
+                .route-option label {
+                    display: block;
+                    padding: 8px 16px;
+                    border-radius: 6px;
+                    text-align: center;
+                    font-size: 13px;
+                    font-weight: 500;
+                    cursor: pointer;
+                    transition: all 0.2s ease;
+                    color: #666;
+                    white-space: nowrap;
+                    user-select: none;
+                }
+
+                .route-option input[type="radio"]:checked + label {
+                    background: #4285f4;
+                    color: white;
+                    box-shadow: 0 2px 4px rgba(66, 133, 244, 0.3);
+                }
+
+                .route-option label:hover {
+                    color: #333;
+                }
+
+                .route-option input[type="radio"]:checked + label:hover {
+                    color: white;
+                }
+
+                @media (max-width: 600px) {
+                    .route-selector-container {
+                        flex-direction: column;
+                        gap: 12px;
+                        padding: 16px;
+                        min-width: 240px;
+                    }
+
+                    .route-selector-label {
+                        font-size: 13px;
+                    }
+
+                    .route-option label {
+                        padding: 8px 12px;
+                        font-size: 12px;
+                    }
+                }
+
+                /* Navigation Dashboard Styles */
+                .route-metrics-panel {
+                    position: absolute;
+                    top: 16px;
+                    left: 16px;
+                    right: 16px;
+                    z-index: 1000;
+                    background: #ffffff;
+                    border-radius: 18px;
+                    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+                    padding: 20px;
+                    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+                    display: none;
+                    max-width: 1200px;
+                    margin: 0 auto;
+                    border: 1px solid rgba(15, 23, 42, 0.06);
+                }
+
+                .route-metrics-panel.active {
+                    display: block;
+                    animation: slideDown 0.3s ease;
+                }
+
+                .route-metrics-header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 16px;
+                }
+
+                .route-metrics-title {
+                    font-size: 18px;
+                    font-weight: 700;
+                    color: #0f172a;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                }
+
+                .route-metrics-close {
+                    background: none;
+                    border: none;
+                    font-size: 24px;
+                    color: #999;
+                    cursor: pointer;
+                    padding: 0;
+                    width: 32px;
+                    height: 32px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    border-radius: 50%;
+                    transition: all 0.2s;
+                }
+
+                .route-metrics-close:hover {
+                    background: #f1f5f9;
+                    color: #1e293b;
+                    transform: rotate(90deg);
+                }
+
+                .nav-dashboard {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 16px;
+                }
+
+                .nav-top {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    gap: 12px;
+                }
+
+                .nav-title {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 4px;
+                }
+
+                .nav-title span:first-child {
+                    font-size: 13px;
+                    color: #64748b;
+                    font-weight: 600;
+                    text-transform: uppercase;
+                    letter-spacing: 0.6px;
+                }
+
+                .nav-title span:last-child {
+                    font-size: 20px;
+                    font-weight: 700;
+                    color: #0f172a;
+                }
+
+                .nav-pills {
+                    display: flex;
+                    gap: 8px;
+                    flex-wrap: wrap;
+                    justify-content: flex-end;
+                }
+
+                .nav-pill {
+                    padding: 4px 10px;
+                    border-radius: 999px;
+                    font-size: 12px;
+                    font-weight: 600;
+                    background: #e2e8f0;
+                    color: #334155;
+                }
+
+                .nav-pill.demo {
+                    background: rgba(255, 152, 0, 0.15);
+                    color: #e65100;
+                }
+
+                .nav-main {
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 16px;
+                }
+
+                .nav-card {
+                    background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+                    border: 1px solid rgba(148, 163, 184, 0.25);
+                    border-radius: 14px;
+                    padding: 16px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 6px;
+                }
+
+                .nav-label {
+                    font-size: 12px;
+                    color: #64748b;
+                    font-weight: 600;
+                    text-transform: uppercase;
+                    letter-spacing: 0.4px;
+                }
+
+                .nav-value {
+                    font-size: 22px;
+                    font-weight: 700;
+                    color: #0f172a;
+                }
+
+                .nav-secondary {
+                    display: grid;
+                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                    gap: 12px;
+                }
+
+                .nav-secondary .nav-card {
+                    padding: 12px 14px;
+                }
+
+                .nav-indicator {
+                    display: inline-flex;
+                    width: 10px;
+                    height: 10px;
+                    border-radius: 50%;
+                    margin-right: 6px;
+                }
+
+                .nav-inline {
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    font-size: 14px;
+                    font-weight: 600;
+                    color: #1e293b;
+                }
+
+                .turn-list {
+                    display: grid;
+                    gap: 8px;
+                    max-height: 160px;
+                    overflow: auto;
+                    padding-right: 6px;
+                    font-size: 12px;
+                    color: #475569;
+                }
+
+                .turn-item {
+                    display: flex;
+                    gap: 8px;
+                    align-items: flex-start;
+                }
+
+                .turn-item.active {
+                    background: #e0f2fe;
+                    border-radius: 8px;
+                    padding: 6px 8px;
+                }
+
+                .turn-badge {
+                    min-width: 24px;
+                    height: 24px;
+                    border-radius: 6px;
+                    background: #e2e8f0;
+                    color: #1e293b;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 11px;
+                    font-weight: 600;
+                }
+
+                .nav-actions {
+                    display: flex;
+                    gap: 8px;
+                    flex-wrap: wrap;
+                    justify-content: flex-end;
+                }
+
+                .nav-action-btn {
+                    border: none;
+                    border-radius: 8px;
+                    padding: 6px 12px;
+                    font-size: 12px;
+                    font-weight: 600;
+                    cursor: pointer;
+                    background: #e2e8f0;
+                    color: #1e293b;
+                }
+
+                .nav-action-btn.primary {
+                    background: #2563eb;
+                    color: #fff;
+                }
+
+                .legend-panel {
+                    position: absolute;
+                    left: 20px;
+                    bottom: 140px;
+                    z-index: 1001;
+                    background: #fff;
+                    border-radius: 12px;
+                    border: 1px solid rgba(15, 23, 42, 0.1);
+                    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+                    padding: 10px 12px;
+                    font-size: 12px;
+                    color: #334155;
+                    display: grid;
+                    gap: 6px;
+                }
+
+                .legend-row {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                }
+
+                .legend-line {
+                    width: 24px;
+                    height: 4px;
+                    border-radius: 999px;
+                    background: #94a3b8;
+                }
+
+                .legend-dashed {
+                    background: repeating-linear-gradient(
+                        90deg,
+                        #94a3b8 0 6px,
+                        transparent 6px 10px
+                    );
+                }
+
+                .legend-dot {
+                    width: 10px;
+                    height: 10px;
+                    border-radius: 50%;
+                    background: #f44336;
+                }
+
+                @media (max-width: 768px) {
+                    .nav-main {
+                        grid-template-columns: 1fr;
+                    }
+
+                    .nav-secondary {
+                        grid-template-columns: 1fr;
+                    }
+                }
+
+                .route-metric-item.has-indicator::before {
+                    opacity: 1;
+                }
+
+                .route-metric-icon {
+                    font-size: 20px;
+                    margin-bottom: 8px;
+                    display: block;
+                }
+
+                .route-metric-value {
+                    font-size: 28px;
+                    font-weight: 700;
+                    margin-bottom: 6px;
+                    line-height: 1.2;
+                    color: var(--metric-color, #333);
+                }
+
+                .route-metric-label {
+                    font-size: 11px;
+                    color: #666;
+                    text-transform: uppercase;
+                    letter-spacing: 1px;
+                    font-weight: 600;
+                }
+
+                .route-metric-indicator {
+                    display: inline-block;
+                    width: 8px;
+                    height: 8px;
+                    border-radius: 50%;
+                    margin-left: 6px;
+                    vertical-align: middle;
+                }
+
+                /* Risk Level Colors */
+                .risk-very-safe {
+                    --metric-color: #34a853;
+                }
+
+                .risk-safe {
+                    --metric-color: #8bc34a;
+                }
+
+                .risk-moderate {
+                    --metric-color: #ff9800;
+                }
+
+                .risk-caution {
+                    --metric-color: #f44336;
+                }
+
+                /* Traffic Level Colors */
+                .traffic-light {
+                    --metric-color: #4caf50;
+                }
+
+                .traffic-moderate {
+                    --metric-color: #ff9800;
+                }
+
+                .traffic-heavy {
+                    --metric-color: #f44336;
+                }
+
+                /* Crime Rate Colors */
+                .crime-low {
+                    --metric-color: #4caf50;
+                }
+
+                .crime-medium {
+                    --metric-color: #ff9800;
+                }
+
+                .crime-high {
+                    --metric-color: #f44336;
+                }
+
+                .route-comparison {
+                    background: #f8f9fa;
+                    border-radius: 8px;
+                    padding: 12px;
+                    margin-top: 12px;
+                }
+
+                .route-comparison-title {
+                    font-size: 14px;
+                    font-weight: 600;
+                    color: #333;
+                    margin-bottom: 8px;
+                }
+
+                .route-comparison-item {
+                    display: flex;
+                    justify-content: space-between;
+                    padding: 6px 0;
+                    font-size: 13px;
+                    color: #666;
+                }
+
+                .route-comparison-value {
+                    font-weight: 600;
+                    color: #333;
+                }
+
+                .loading-indicator {
+                    display: none;
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    z-index: 2000;
+                    background: white;
+                    padding: 20px 30px;
+                    border-radius: 12px;
+                    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+                    text-align: center;
+                    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                }
+
+                .loading-indicator.active {
+                    display: block;
+                }
+
+                .loading-spinner {
+                    border: 3px solid #f3f3f3;
+                    border-top: 3px solid #4285f4;
+                    border-radius: 50%;
+                    width: 40px;
+                    height: 40px;
+                    animation: spin 1s linear infinite;
+                    margin: 0 auto 12px;
+                }
+
+                @keyframes spin {
+                    0% { transform: rotate(0deg); }
+                    100% { transform: rotate(360deg); }
+                }
+
+                .loading-text {
+                    font-size: 14px;
+                    color: #666;
+                    font-weight: 500;
+                }
+
+                /* Location Input Panel */
+                .location-input-panel {
+                    position: absolute;
+                    top: 80px;
+                    left: 20px;
+                    z-index: 1000;
+                    background: white;
+                    border-radius: 12px;
+                    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+                    padding: 16px;
+                    min-width: 280px;
+                    max-width: 90%;
+                }
+
+                .location-input-group {
+                    margin-bottom: 12px;
+                }
+
+                .location-input-label {
+                    font-size: 12px;
+                    font-weight: 600;
+                    color: #666;
+                    margin-bottom: 6px;
+                    display: block;
+                }
+
+                .location-input {
+                    width: 100%;
+                    padding: 10px 12px;
+                    border: 2px solid #e0e0e0;
+                    border-radius: 8px;
+                    font-size: 14px;
+                    transition: border-color 0.2s;
+                }
+
+                .location-input:focus {
+                    outline: none;
+                    border-color: #4285f4;
+                }
+
+                /* Safety Context Controls */
+                .safety-context-group {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 12px;
+                    margin-bottom: 12px;
+                }
+
+                .safety-context-item {
+                    display: flex;
+                    flex-direction: column;
+                }
+
+                .safety-context-label {
+                    font-size: 11px;
+                    font-weight: 600;
+                    color: #666;
+                    margin-bottom: 6px;
+                    display: flex;
+                    align-items: center;
+                    gap: 4px;
+                }
+
+                .safety-context-select {
+                    width: 100%;
+                    padding: 10px 12px;
+                    border: 2px solid #e0e0e0;
+                    border-radius: 8px;
+                    font-size: 13px;
+                    background: white;
+                    cursor: pointer;
+                    transition: all 0.2s;
+                    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                    appearance: none;
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+                    background-repeat: no-repeat;
+                    background-position: right 12px center;
+                    padding-right: 36px;
+                }
+
+                .safety-context-select:hover {
+                    border-color: #4285f4;
+                }
+
+                .safety-context-select:focus {
+                    outline: none;
+                    border-color: #4285f4;
+                    box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.1);
+                }
+
+                /* Current Selection Display */
+                .current-selection-display {
+                    position: absolute;
+                    top: 80px;
+                    right: 20px;
+                    z-index: 1000;
+                    background: white;
+                    border-radius: 12px;
+                    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+                    padding: 12px 16px;
+                    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                    display: block;
+                    min-width: 200px;
+                    backdrop-filter: blur(10px);
+                    border: 1px solid rgba(0, 0, 0, 0.05);
+                }
+
+                .current-selection-title {
+                    font-size: 11px;
+                    font-weight: 600;
+                    color: #999;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                    margin-bottom: 8px;
+                }
+
+                .current-selection-items {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+                }
+
+                .current-selection-item {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    font-size: 13px;
+                    color: #333;
+                }
+
+                .current-selection-icon {
+                    width: 20px;
+                    height: 20px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    border-radius: 4px;
+                    font-size: 12px;
+                }
+
+                .current-selection-icon.day {
+                    background: #fff3cd;
+                    color: #856404;
+                }
+
+                .current-selection-icon.night {
+                    background: #1a1a1a;
+                    color: #fff;
+                }
+
+                .current-selection-icon.clear {
+                    background: #d1ecf1;
+                    color: #0c5460;
+                }
+
+                .current-selection-icon.rain {
+                    background: #cce5ff;
+                    color: #004085;
+                }
+
+                .current-selection-icon.fog {
+                    background: #e2e3e5;
+                    color: #383d41;
+                }
+
+                .current-selection-value {
+                    font-weight: 500;
+                }
+
+                .calculate-route-btn {
+                    width: 100%;
+                    padding: 12px;
+                    background: #4285f4;
+                    color: white;
+                    border: none;
+                    border-radius: 8px;
+                    font-size: 14px;
+                    font-weight: 600;
+                    cursor: pointer;
+                    transition: background 0.2s;
+                    margin-top: 8px;
+                }
+
+                .calculate-route-btn:hover {
+                    background: #3367d6;
+                }
+
+                .calculate-route-btn:disabled {
+                    background: #ccc;
+                    cursor: not-allowed;
+                }
+
+                /* Error Message Styles */
+                .error-message {
+                    position: absolute;
+                    top: 20px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    z-index: 2000;
+                    background: #f44336;
+                    color: white;
+                    padding: 16px 24px;
+                    border-radius: 8px;
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+                    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                    font-size: 14px;
+                    max-width: 90%;
+                    display: none;
+                    animation: slideDown 0.3s ease;
+                }
+
+                .error-message.active {
+                    display: block;
+                }
+
+                .error-message-title {
+                    font-weight: 600;
+                    margin-bottom: 8px;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                }
+
+                .error-message-body {
+                    font-size: 13px;
+                    opacity: 0.95;
+                    line-height: 1.5;
+                }
+
+                .error-message-close {
+                    position: absolute;
+                    top: 8px;
+                    right: 8px;
+                    background: none;
+                    border: none;
+                    color: white;
+                    font-size: 20px;
+                    cursor: pointer;
+                    padding: 4px 8px;
+                    opacity: 0.8;
+                }
+
+                .error-message-close:hover {
+                    opacity: 1;
+                }
+
+                /* Demo Mode Indicator */
+                .demo-mode-indicator {
+                    position: absolute;
+                    top: 20px;
+                    left: 20px;
+                    z-index: 2000;
+                    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+                    color: white;
+                    padding: 12px 20px;
+                    border-radius: 8px;
+                    box-shadow: 0 4px 12px rgba(255, 152, 0, 0.4);
+                    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                    font-size: 13px;
+                    font-weight: 600;
+                    display: none;
+                    animation: slideDown 0.3s ease;
+                    max-width: 400px;
+                    border: 2px solid #ff6f00;
+                }
+
+                .demo-mode-indicator.active {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                }
+
+                .demo-mode-icon {
+                    font-size: 20px;
+                    animation: pulse 2s infinite;
+                }
+
+                .demo-mode-text {
+                    flex: 1;
+                    line-height: 1.4;
+                }
+
+                .demo-mode-close {
+                    background: rgba(255, 255, 255, 0.2);
+                    border: none;
+                    color: white;
+                    font-size: 18px;
+                    cursor: pointer;
+                    padding: 4px 8px;
+                    border-radius: 4px;
+                    transition: background 0.2s;
+                }
+
+                .demo-mode-close:hover {
+                    background: rgba(255, 255, 255, 0.3);
+                }
+
+                @keyframes pulse {
+                    0%, 100% { opacity: 1; }
+                    50% { opacity: 0.7; }
+                }
+
+                @keyframes slideDown {
+                    from {
+                        opacity: 0;
+                        transform: translateX(-50%) translateY(-20px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateX(-50%) translateY(0);
+                    }
+                }
+
+                /* Hotspot Tooltip and Popup Styles */
+                .hotspot-tooltip {
+                    background: white;
+                    border: 1px solid rgba(0, 0, 0, 0.08);
+                    border-radius: 10px;
+                    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+                    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                }
+
+                .hotspot-popup {
+                    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                }
+
+                .hotspot-tooltip .hotspot-header {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    font-weight: 700;
+                    font-size: 14px;
+                    margin-bottom: 8px;
+                    color: #212121;
+                }
+
+                .hotspot-tooltip .hotspot-badge {
+                    display: inline-flex;
+                    align-items: center;
+                    padding: 2px 8px;
+                    border-radius: 999px;
+                    font-size: 11px;
+                    font-weight: 600;
+                    letter-spacing: 0.2px;
+                }
+
+                .hotspot-tooltip .hotspot-badge.high {
+                    background: rgba(244, 67, 54, 0.12);
+                    color: #d32f2f;
+                }
+
+                .hotspot-tooltip .hotspot-badge.medium {
+                    background: rgba(255, 152, 0, 0.12);
+                    color: #ef6c00;
+                }
+
+                .hotspot-tooltip .hotspot-badge.low {
+                    background: rgba(253, 216, 53, 0.18);
+                    color: #8d6e00;
+                }
+
+                .hotspot-tooltip .hotspot-row {
+                    display: flex;
+                    justify-content: space-between;
+                    gap: 12px;
+                    font-size: 12px;
+                    color: #616161;
+                    margin-bottom: 4px;
+                }
+
+                .hotspot-tooltip .hotspot-label {
+                    font-weight: 600;
+                    color: #424242;
+                }
+
+                .hotspot-tooltip .hotspot-footer {
+                    font-size: 11px;
+                    color: #9e9e9e;
+                    margin-top: 8px;
+                    padding-top: 8px;
+                    border-top: 1px solid #eeeeee;
+                }
+
+                .sos-button {
+                    position: absolute;
+                    right: 20px;
+                    bottom: 160px;
+                    z-index: 1002;
+                    background: #e53935;
+                    color: #fff;
+                    border: none;
+                    border-radius: 999px;
+                    padding: 12px 18px;
+                    font-weight: 700;
+                    font-size: 13px;
+                    letter-spacing: 0.4px;
+                    box-shadow: 0 8px 20px rgba(229, 57, 53, 0.35);
+                    cursor: pointer;
+                }
+
+                .sos-modal {
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    z-index: 1100;
+                    background: rgba(15, 23, 42, 0.35);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+
+                .sos-modal-card {
+                    background: #fff;
+                    border-radius: 16px;
+                    padding: 18px 20px;
+                    width: min(360px, 92vw);
+                    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2);
+                }
+
+                .sos-modal-title {
+                    font-size: 16px;
+                    font-weight: 700;
+                    color: #0f172a;
+                }
+
+                .sos-modal-body {
+                    margin-top: 8px;
+                    font-size: 13px;
+                    color: #475569;
+                }
+
+                .sos-modal-actions {
+                    display: flex;
+                    justify-content: flex-end;
+                    gap: 8px;
+                    margin-top: 16px;
+                }
+
+                .sos-btn-secondary,
+                .sos-btn-primary {
+                    border: none;
+                    border-radius: 8px;
+                    padding: 8px 14px;
+                    font-size: 13px;
+                    cursor: pointer;
+                }
+
+                .sos-btn-secondary {
+                    background: #e2e8f0;
+                    color: #334155;
+                }
+
+                .sos-btn-primary {
+                    background: #e53935;
+                    color: #fff;
+                }
+
+                .sos-toast {
+                    position: absolute;
+                    right: 20px;
+                    bottom: 120px;
+                    z-index: 1101;
+                    background: #0f172a;
+                    color: #fff;
+                    padding: 10px 14px;
+                    border-radius: 10px;
+                    font-size: 12px;
+                    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
+                }
+
+                .leaflet-tooltip-top:before {
+                    border-top-color: #ffffff;
+                }
+
+                .leaflet-tooltip-bottom:before {
+                    border-bottom-color: #ffffff;
+                }
+
+                .leaflet-tooltip-left:before {
+                    border-left-color: #ffffff;
+                }
+
+                .leaflet-tooltip-right:before {
+                    border-right-color: #ffffff;
+                }
+
+                @media (max-width: 600px) {
+                    .route-metrics-panel {
+                        left: 10px;
+                        right: 10px;
+                        top: 10px;
+                        padding: 16px;
+                        max-width: calc(100% - 20px);
+                    }
+
+                    .route-metrics-grid {
+                        grid-template-columns: repeat(2, 1fr);
+                        gap: 12px;
+                    }
+
+                    .route-metric-item {
+                        padding: 12px;
+                    }
+
+                    .route-metric-value {
+                        font-size: 20px;
+                    }
+
+                    .route-metric-icon {
+                        font-size: 16px;
+                    }
+
+                    .location-input-panel {
+                        left: 10px;
+                        right: 10px;
+                        top: 70px;
+                        max-width: calc(100% - 20px);
+                    }
+
+                    .safety-context-group {
+                        grid-template-columns: 1fr;
+                    }
+
+                    .current-selection-display {
+                        top: auto;
+                        bottom: 20px;
+                        right: 10px;
+                        left: 10px;
+                        min-width: auto;
+                    }
+
+                    .hotspot-toggle {
+                        bottom: 10px;
+                        right: 10px;
+                        font-size: 12px;
+                        padding: 6px 10px;
+                    }
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+</head>
+<body>
+    
+    <div class="route-selector-container">
+        <span class="route-selector-label">Route Type:</span>
+        <div class="route-toggle-group">
+            <div class="route-option">
+                <input type="radio" id="route-fastest" name="route-type" value="fastest">
+                <label for="route-fastest">Fastest Route</label>
+            </div>
+            <div class="route-option">
+                <input type="radio" id="route-safest" name="route-type" value="safest" checked>
+                <label for="route-safest">Safest Route</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="location-input-panel">
+        <div class="location-input-group">
+            <label class="location-input-label">📍 Start Location</label>
+            <input type="text" id="start-location" class="location-input" placeholder="Click map or enter lat,lng">
+        </div>
+        <div class="location-input-group">
+            <label class="location-input-label">🎯 Destination</label>
+            <input type="text" id="end-location" class="location-input" placeholder="Click map or enter lat,lng">
+        </div>
+        
+        <div class="safety-context-group">
+            <div class="safety-context-item">
+                <label class="safety-context-label">
+                    <span>⏰</span>
+                    <span>Time of Day</span>
+                </label>
+                <select id="time-of-day" class="safety-context-select">
+                    <option value="day">☀️ Day</option>
+                    <option value="night">🌙 Night</option>
+                </select>
+            </div>
+            <div class="safety-context-item">
+                <label class="safety-context-label">
+                    <span>🌤️</span>
+                    <span>Weather</span>
+                </label>
+                <select id="weather-condition" class="safety-context-select">
+                    <option value="clear">☀️ Clear</option>
+                    <option value="rain">🌧️ Rain</option>
+                    <option value="fog">🌫️ Fog</option>
+                </select>
+            </div>
+        </div>
+        
+        <button class="calculate-route-btn" id="calculate-route-btn" onclick="calculateRoute()">Calculate Route</button>
+    </div>
+
+    <div class="current-selection-display" id="current-selection-display">
+        <div class="current-selection-title">Current Settings</div>
+        <div class="current-selection-items">
+            <div class="current-selection-item">
+                <div class="current-selection-icon day" id="time-icon">☀️</div>
+                <span class="current-selection-value" id="time-value">Day</span>
+            </div>
+            <div class="current-selection-item">
+                <div class="current-selection-icon clear" id="weather-icon">☀️</div>
+                <span class="current-selection-value" id="weather-value">Clear</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="hotspot-toggle" id="hotspot-toggle">
+        <input type="checkbox" id="hotspot-toggle-checkbox" checked onchange="toggleHotspots()">
+        <label for="hotspot-toggle-checkbox">
+            <span>⚠️</span>
+            <span>Show Crime Hotspots</span>
+        </label>
+    </div>
+
+    <div class="hotspot-toggle" id="traffic-toggle" style="bottom: 56px;">
+        <input type="checkbox" id="traffic-toggle-checkbox" checked onchange="toggleTrafficOverlay()">
+        <label for="traffic-toggle-checkbox">
+            <span>🚦</span>
+            <span>Show Traffic</span>
+        </label>
+    </div>
+
+    <div class="hotspot-toggle" id="incident-toggle" style="bottom: 102px;">
+        <input type="checkbox" id="incident-toggle-checkbox" checked onchange="toggleIncidentAlerts()">
+        <label for="incident-toggle-checkbox">
+            <span>🚨</span>
+            <span>Show Alerts</span>
+        </label>
+    </div>
+
+    <div class="loading-indicator" id="loading-indicator">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Calculating route...</div>
+    </div>
+
+    <div class="error-message" id="error-message">
+        <button class="error-message-close" onclick="closeErrorMessage()">×</button>
+        <div class="error-message-title" id="error-title">⚠️ Error</div>
+        <div class="error-message-body" id="error-body">An error occurred</div>
+    </div>
+
+    <div class="demo-mode-indicator" id="demo-mode-indicator">
+        <span class="demo-mode-icon">🎭</span>
+        <span class="demo-mode-text" id="demo-mode-text">Demo Mode Active</span>
+        <button class="demo-mode-close" onclick="closeDemoModeIndicator()">×</button>
+    </div>
+
+    <div class="route-metrics-panel" id="route-metrics-panel">
+        <div class="route-metrics-header">
+            <div class="route-metrics-title">
+                <span>📊</span>
+                <span>Navigation Overview</span>
+            </div>
+            <button class="route-metrics-close" onclick="closeMetricsPanel()">×</button>
+        </div>
+        <div class="nav-dashboard" id="nav-dashboard">
+            <div class="nav-top">
+                <div class="nav-title">
+                    <span>Live Route</span>
+                    <span id="nav-route-title">Ready to navigate</span>
+                </div>
+                <div class="nav-pills">
+                    <span class="nav-pill" id="nav-route-type">Route</span>
+                    <span class="nav-pill" id="nav-safety-label">Safety</span>
+                    <span class="nav-pill demo" id="nav-demo-badge" style="display: none;">DEMO</span>
+                </div>
+            </div>
+            <div class="nav-actions">
+                <button class="nav-action-btn primary" onclick="startNavigation()">Start Navigation</button>
+                <button class="nav-action-btn" onclick="stopNavigation()">Stop</button>
+        <button class="nav-action-btn" onclick="toggleVoiceGuidance()">Voice: On</button>
+            </div>
+            <div class="nav-main">
+                <div class="nav-card">
+                    <div class="nav-label">Distance</div>
+                    <div class="nav-value" id="nav-distance">--</div>
+                </div>
+                <div class="nav-card">
+                    <div class="nav-label">ETA</div>
+                    <div class="nav-value" id="nav-eta">--</div>
+                </div>
+            </div>
+            <div class="nav-secondary" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+                <div class="nav-card">
+                    <div class="nav-label">GPS Status</div>
+                    <div class="nav-inline" id="nav-gps-status">Idle</div>
+                </div>
+                <div class="nav-card">
+                    <div class="nav-label">Voice</div>
+                    <div class="nav-inline" id="nav-voice-status">On</div>
+                </div>
+            </div>
+            <div class="nav-secondary">
+                <div class="nav-card">
+                    <div class="nav-label">Safety Score</div>
+                    <div class="nav-inline">
+                        <span class="nav-indicator" id="nav-safety-indicator"></span>
+                        <span id="nav-safety-score">--</span>
+                    </div>
+                </div>
+                <div class="nav-card">
+                    <div class="nav-label">Crime Rate</div>
+                    <div class="nav-inline" id="nav-crime-rate">--</div>
+                </div>
+                <div class="nav-card">
+                    <div class="nav-label">Hotspot Count</div>
+                    <div class="nav-inline" id="nav-hotspot-count">--</div>
+                </div>
+            </div>
+            <div class="nav-card" style="padding: 14px;">
+                <div class="nav-label">Incident Alerts</div>
+                <div id="incident-list" style="font-size: 12px; color: #475569; display: grid; gap: 6px;">
+                    <div>No alerts yet</div>
+                </div>
+            </div>
+            <div class="nav-card" style="padding: 14px;">
+                <div class="nav-label" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span>Turn-by-Turn</span>
+                    <button class="sos-btn-secondary" style="padding: 4px 10px;" onclick="toggleTurnByTurn()">Hide</button>
+                </div>
+                <div class="turn-list" id="turn-by-turn-list">
+                    <div>No steps available</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="legend-panel" id="route-legend">
+        <div class="legend-row">
+            <span class="legend-line" style="background: #4285f4;"></span>
+            <span>Fastest Route</span>
+        </div>
+        <div class="legend-row">
+            <span class="legend-line" style="background: #34a853;"></span>
+            <span>Safest Route</span>
+        </div>
+        <div class="legend-row">
+            <span class="legend-line legend-dashed"></span>
+            <span>Alternative</span>
+        </div>
+        <div class="legend-row">
+            <span class="legend-dot" style="background: #f44336;"></span>
+            <span>Incident Alert</span>
+        </div>
+    </div>
+
+    <button class="sos-button" id="sos-button" onclick="openSosModal()">SOS</button>
+
+    <div class="sos-modal" id="sos-modal" style="display: none;">
+        <div class="sos-modal-card">
+            <div class="sos-modal-title">Emergency SOS</div>
+            <div class="sos-modal-body">
+                Send an alert with your current location and route details?
+            </div>
+            <div class="sos-modal-actions">
+                <button class="sos-btn-secondary" onclick="closeSosModal()">Cancel</button>
+                <button class="sos-btn-primary" onclick="sendSosAlert()">Send SOS</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="sos-toast" id="sos-toast" style="display: none;">
+        SOS alert sent. Demo mode only.
+    </div>
+    
+    <div class="folium-map" id="map_d2e49a4a37be3829ead22cdd855d03f7" ></div>
+        
+</body>
+<script>
+    
+    
+            // Initialize Leaflet map once with OpenStreetMap tiles
+            // Prevent duplicate initialization if script is loaded multiple times
+            function initializeRouteMap() {
+                if (window.routeMap) {
+                    return window.routeMap;
+                }
+                
+                const mapElement = document.getElementById('map_d2e49a4a37be3829ead22cdd855d03f7');
+                if (!mapElement) {
+                    console.error('[RouteSystem] Map container not found, cannot initialize map');
+                    return null;
+                }
+                
+                const mapInstance = L.map(
+                    "map_d2e49a4a37be3829ead22cdd855d03f7",
+                    {
+                        center: [12.9716, 77.5946],
+                        crs: L.CRS.EPSG3857,
+                        ...{
+  "zoom": 13,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                    }
+                );
+
+                // Use the OpenStreetMap tile server with proper attribution
+                const tileLayer = L.tileLayer(
+                    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+                    {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+                );
+            
+                tileLayer.addTo(mapInstance);
+
+                // Store map globally so routing logic can safely reference it
+                window.routeMap = mapInstance;
+                return mapInstance;
+            }
+            
+            const map_d2e49a4a37be3829ead22cdd855d03f7 = initializeRouteMap();
+        
+            // ========================================================================
+            // ROUTE CALCULATION SYSTEM
+            // Production-ready implementation for Fastest vs Safest route selection
+            // ========================================================================
+        
+            (function() {
+                'use strict';
+                
+                // ====================================================================
+                // Configuration
+                // ====================================================================
+                if (!map_d2e49a4a37be3829ead22cdd855d03f7) {
+                    console.error('[RouteSystem] Map not initialized, routing is disabled');
+                    return;
+                }
+                
+                const CONFIG = {
+                    // Backend API endpoint for safety analysis
+                    SAFETY_API_URL: '/api/analyze-route-safety',
+                    // Leaflet map reference
+                    map: map_d2e49a4a37be3829ead22cdd855d03f7,
+                    // Route layers storage
+                    routeLayers: [],
+                    // Start/end selection markers
+                    selectionMarkers: {
+                        start: null,
+                        end: null
+                    },
+                    // Traffic and incident overlay layers
+                    trafficLayer: null,
+                    incidentLayer: null,
+                    // Track map click handler binding
+                    mapClickBound: false,
+                    // Navigation tracking
+                    navigationActive: false,
+                    navigationWatchId: null,
+                    currentLocationMarker: null,
+                    lastKnownPosition: null,
+                    lastRerouteAt: 0,
+                    turnIndex: 0,
+                    voiceEnabled: true,
+                    voiceRate: 1.0,
+                    gpsStatus: 'Idle',
+                    // Hotspot layers storage
+                    hotspotLayers: [],
+                    // Current route data
+                    currentRoute: null,
+                    // Current safety context
+                    safetyContext: {
+                        timeOfDay: 'day',
+                        weather: 'clear'
+                    },
+                    // Hotspot marker group for clustering/management
+                    hotspotGroup: null,
+                    // Demo mode flags
+                    demoMode: {
+                        active: false,
+                        reason: null,
+                        backendApiFailed: false
+                    },
+                    // Route colors
+                    COLORS: {
+                        fastest: '#4285f4',
+                        safest: '#34a853',
+                        alternative: '#ea4335'
+                    }
+                };
+                
+                // ====================================================================
+                // Utility Functions
+                // ====================================================================
+                
+                /**
+                 * Parse and validate location input (coordinates or address)
+                 * @param {string} input - Location string (lat,lng or address)
+                 * @param {string} fieldName - Name of the field for error messages
+                 * @returns {Object|null} - {lat: number, lng: number} or address string, or null if invalid
+                 */
+                function parseLocation(input, fieldName = 'location') {
+                    console.log(`[RouteSystem] Parsing ${fieldName}:`, input);
+                    
+                    // Check for empty input
+                    if (!input || typeof input !== 'string') {
+                        console.warn(`[RouteSystem] ${fieldName} is empty or invalid type`);
+                        return null;
+                    }
+                    
+                    const trimmed = input.trim();
+                    
+                    if (trimmed.length === 0) {
+                        console.warn(`[RouteSystem] ${fieldName} is empty after trimming`);
+                        return null;
+                    }
+                    
+                    // Check if it's coordinates (lat,lng format)
+                    // Pattern: optional minus, digits, optional decimal, comma, optional space, optional minus, digits, optional decimal
+                    const coordPattern = /^-?\d+\.?\d*\s*,\s*-?\d+\.?\d*$/;
+                    
+                    if (coordPattern.test(trimmed)) {
+                        const parts = trimmed.split(',').map(s => s.trim());
+                        if (parts.length === 2) {
+                            const lat = parseFloat(parts[0]);
+                            const lng = parseFloat(parts[1]);
+                            
+                            // Validate coordinate ranges
+                            if (isNaN(lat) || isNaN(lng)) {
+                                console.warn(`[RouteSystem] ${fieldName} coordinates are not valid numbers`);
+                                return null;
+                            }
+                            
+                            if (lat < -90 || lat > 90) {
+                                console.warn(`[RouteSystem] ${fieldName} latitude out of range: ${lat}`);
+                                return null;
+                            }
+                            
+                            if (lng < -180 || lng > 180) {
+                                console.warn(`[RouteSystem] ${fieldName} longitude out of range: ${lng}`);
+                                return null;
+                            }
+                            
+                            console.log(`[RouteSystem] ✅ Parsed ${fieldName} as coordinates: (${lat}, ${lng})`);
+                            return { lat, lng };
+                        }
+                    }
+                    
+                    // Validate address string (basic validation)
+                    if (trimmed.length < 3) {
+                        console.warn(`[RouteSystem] ${fieldName} address too short: "${trimmed}"`);
+                        return null;
+                    }
+                    
+                    // Check for suspicious patterns that might cause issues
+                    if (trimmed.length > 200) {
+                        console.warn(`[RouteSystem] ${fieldName} address too long: ${trimmed.length} characters`);
+                        return null;
+                    }
+                    
+                    console.log(`[RouteSystem] ✅ Parsed ${fieldName} as address: "${trimmed}"`);
+                    return trimmed;
+                }
+                
+                /**
+                 * Validate location before making API request
+                 * @param {Object|string} location - Parsed location (coordinates object or address string)
+                 * @param {string} fieldName - Name of the field
+                 * @returns {boolean} - True if valid
+                 */
+                function validateLocation(location, fieldName) {
+                    if (!location) {
+                        showUserFriendlyError(
+                            'Invalid Location',
+                            `Please enter a valid ${fieldName}. You can use an address or coordinates in the format "latitude,longitude".`
+                        );
+                        return false;
+                    }
+                    
+                    // Additional validation for coordinates
+                    if (typeof location === 'object' && location.lat !== undefined) {
+                        if (isNaN(location.lat) || isNaN(location.lng)) {
+                            showUserFriendlyError(
+                                'Invalid Coordinates',
+                                `The ${fieldName} coordinates are not valid numbers. Please use format: "latitude,longitude" (e.g., "12.9716,77.5946").`
+                            );
+                            return false;
+                        }
+                    }
+                    
+                    return true;
+                }
+                
+                /**
+                 * Show loading indicator
+                 */
+                function showLoading() {
+                    const indicator = document.getElementById('loading-indicator');
+                    if (indicator) indicator.classList.add('active');
+                }
+                
+                /**
+                 * Hide loading indicator
+                 */
+                function hideLoading() {
+                    const indicator = document.getElementById('loading-indicator');
+                    if (indicator) indicator.classList.remove('active');
+                }
+                
+                /**
+                 * Show user-friendly error message in UI
+                 * @param {string} title - Error title
+                 * @param {string} message - Error message
+                 * @param {number} duration - Auto-close duration in ms (0 = no auto-close)
+                 */
+                function showUserFriendlyError(title, message, duration = 0) {
+                    console.error('[RouteSystem] Error:', title, '-', message);
+                    
+                    const errorElement = document.getElementById('error-message');
+                    const errorTitle = document.getElementById('error-title');
+                    const errorBody = document.getElementById('error-body');
+                    
+                    if (errorElement && errorTitle && errorBody) {
+                        errorTitle.textContent = title || '⚠️ Error';
+                        errorBody.textContent = message || 'An error occurred';
+                        errorElement.classList.add('active');
+                        
+                        // Auto-close after duration if specified
+                        if (duration > 0) {
+                            setTimeout(() => {
+                                closeErrorMessage();
+                            }, duration);
+                        }
+                    } else {
+                        // Fallback to alert if error element not found
+                        alert(`${title || 'Error'}: ${message || 'An error occurred'}`);
+                    }
+                    
+                    hideLoading();
+                }
+                
+                /**
+                 * Close error message
+                 */
+                function closeErrorMessage() {
+                    const errorElement = document.getElementById('error-message');
+                    if (errorElement) {
+                        errorElement.classList.remove('active');
+                    }
+                }
+                
+                /**
+                 * Show demo mode indicator
+                 * @param {string} reason - Reason for demo mode
+                 */
+                function showDemoModeIndicator(reason) {
+                    const indicator = document.getElementById('demo-mode-indicator');
+                    const text = document.getElementById('demo-mode-text');
+                    
+                    if (indicator && text) {
+                        text.textContent = reason || 'Demo Mode: Using simulated data';
+                        indicator.classList.add('active');
+                        console.log('[RouteSystem] 🎭 Demo mode indicator displayed:', reason);
+                    }
+                }
+                
+                /**
+                 * Close demo mode indicator
+                 */
+                function closeDemoModeIndicator() {
+                    const indicator = document.getElementById('demo-mode-indicator');
+                    if (indicator) {
+                        indicator.classList.remove('active');
+                    }
+                }
+                
+                /**
+                 * Legacy error function for backward compatibility
+                 * @param {string} message - Error message
+                 */
+                function showError(message) {
+                    showUserFriendlyError('Error', message);
+                }
+                
+                /**
+                 * Clear all route layers from map
+                 */
+                function clearRoutes() {
+                    CONFIG.routeLayers.forEach(layer => {
+                        if (CONFIG.map.hasLayer(layer)) {
+                            CONFIG.map.removeLayer(layer);
+                        }
+                    });
+                    CONFIG.routeLayers = [];
+                    CONFIG.currentRoute = null;
+                    // Also clear hotspots when route is cleared
+                    clearHotspots();
+                    clearOverlays();
+                }
+
+                /**
+                 * Clear traffic and incident overlays
+                 */
+                function clearOverlays() {
+                    if (CONFIG.trafficLayer && CONFIG.map.hasLayer(CONFIG.trafficLayer)) {
+                        CONFIG.map.removeLayer(CONFIG.trafficLayer);
+                    }
+                    CONFIG.trafficLayer = null;
+
+                    if (CONFIG.incidentLayer && CONFIG.map.hasLayer(CONFIG.incidentLayer)) {
+                        CONFIG.map.removeLayer(CONFIG.incidentLayer);
+                    }
+                    CONFIG.incidentLayer = null;
+                }
+
+                /**
+                 * Set a start/end marker when user clicks on the map
+                 * @param {string} type - "start" or "end"
+                 * @param {Object} latlng - Leaflet latlng object
+                 */
+                function setSelectionMarker(type, latlng) {
+                    const iconConfig = type === 'start'
+                        ? { icon: 'play', markerColor: 'green' }
+                        : { icon: 'flag', markerColor: 'red' };
+
+                    if (CONFIG.selectionMarkers[type]) {
+                        CONFIG.map.removeLayer(CONFIG.selectionMarkers[type]);
+                    }
+
+                    const marker = L.marker([latlng.lat, latlng.lng], {
+                        draggable: true,
+                        icon: L.AwesomeMarkers.icon({
+                            icon: iconConfig.icon,
+                            markerColor: iconConfig.markerColor,
+                            prefix: 'fa'
+                        })
+                    }).addTo(CONFIG.map);
+
+                    marker.bindPopup(type === 'start' ? 'Start Location' : 'Destination');
+                    marker.on('dragend', function(event) {
+                        const position = event.target.getLatLng();
+                        const coordText = `${position.lat.toFixed(5)},${position.lng.toFixed(5)}`;
+                        const startInput = document.getElementById('start-location');
+                        const endInput = document.getElementById('end-location');
+                        if (type === 'start' && startInput) {
+                            startInput.value = coordText;
+                        }
+                        if (type === 'end' && endInput) {
+                            endInput.value = coordText;
+                        }
+                        if (startInput && endInput && startInput.value && endInput.value) {
+                            calculateRoute();
+                        }
+                    });
+
+                    CONFIG.selectionMarkers[type] = marker;
+                }
+
+                /**
+                 * Initialize map click handling for start/end selection
+                 */
+                function initializeMapClickSelection() {
+                    if (!CONFIG.map || CONFIG.mapClickBound) {
+                        return;
+                    }
+
+                    CONFIG.map.on('click', function(event) {
+                        const startInput = document.getElementById('start-location');
+                        const endInput = document.getElementById('end-location');
+                        if (!startInput || !endInput) {
+                            return;
+                        }
+
+                        const coordText = `${event.latlng.lat.toFixed(5)},${event.latlng.lng.toFixed(5)}`;
+
+                        if (!startInput.value || (startInput.value && endInput.value)) {
+                            startInput.value = coordText;
+                            endInput.value = '';
+                            setSelectionMarker('start', event.latlng);
+                            if (CONFIG.selectionMarkers.end) {
+                                CONFIG.map.removeLayer(CONFIG.selectionMarkers.end);
+                                CONFIG.selectionMarkers.end = null;
+                            }
+                            clearRoutes();
+                            console.log('[RouteSystem] Start point selected from map:', coordText);
+                            return;
+                        }
+
+                        if (!endInput.value) {
+                            endInput.value = coordText;
+                            setSelectionMarker('end', event.latlng);
+                            console.log('[RouteSystem] Destination selected from map:', coordText);
+                            calculateRoute();
+                        }
+                    });
+
+                    CONFIG.mapClickBound = true;
+                }
+
+                /**
+                 * Set a start/end marker when user clicks on the map
+                 * @param {string} type - "start" or "end"
+                 * @param {Object} latlng - Leaflet latlng object
+                 */
+                function setSelectionMarker(type, latlng) {
+                    const iconConfig = type === 'start'
+                        ? { icon: 'play', markerColor: 'green' }
+                        : { icon: 'flag', markerColor: 'red' };
+
+                    if (CONFIG.selectionMarkers[type]) {
+                        CONFIG.map.removeLayer(CONFIG.selectionMarkers[type]);
+                    }
+
+                    const marker = L.marker([latlng.lat, latlng.lng], {
+                        icon: L.AwesomeMarkers.icon({
+                            icon: iconConfig.icon,
+                            markerColor: iconConfig.markerColor,
+                            prefix: 'fa'
+                        })
+                    }).addTo(CONFIG.map);
+
+                    marker.bindPopup(type === 'start' ? 'Start Location' : 'Destination');
+                    CONFIG.selectionMarkers[type] = marker;
+                }
+
+                /**
+                 * Initialize map click handling for start/end selection
+                 */
+                function initializeMapClickSelection() {
+                    if (!CONFIG.map || CONFIG.mapClickBound) {
+                        return;
+                    }
+
+                    CONFIG.map.on('click', function(event) {
+                        const startInput = document.getElementById('start-location');
+                        const endInput = document.getElementById('end-location');
+                        if (!startInput || !endInput) {
+                            return;
+                        }
+
+                        const coordText = `${event.latlng.lat.toFixed(5)},${event.latlng.lng.toFixed(5)}`;
+
+                        if (!startInput.value || (startInput.value && endInput.value)) {
+                            startInput.value = coordText;
+                            endInput.value = '';
+                            setSelectionMarker('start', event.latlng);
+                            if (CONFIG.selectionMarkers.end) {
+                                CONFIG.map.removeLayer(CONFIG.selectionMarkers.end);
+                                CONFIG.selectionMarkers.end = null;
+                            }
+                            console.log('[RouteSystem] Start point selected from map:', coordText);
+                            return;
+                        }
+
+                        if (!endInput.value) {
+                            endInput.value = coordText;
+                            setSelectionMarker('end', event.latlng);
+                            console.log('[RouteSystem] Destination selected from map:', coordText);
+                            calculateRoute();
+                        }
+                    });
+
+                    CONFIG.mapClickBound = true;
+                }
+                
+                /**
+                 * Clear all hotspot markers from map
+                 */
+                function clearHotspots() {
+                    CONFIG.hotspotLayers.forEach(layer => {
+                        if (CONFIG.map.hasLayer(layer)) {
+                            CONFIG.map.removeLayer(layer);
+                        }
+                    });
+                    CONFIG.hotspotLayers = [];
+                    
+                    if (CONFIG.hotspotGroup && CONFIG.map.hasLayer(CONFIG.hotspotGroup)) {
+                        CONFIG.map.removeLayer(CONFIG.hotspotGroup);
+                    }
+                    CONFIG.hotspotGroup = null;
+                }
+                
+                /**
+                 * Generate mock hotspots for demo mode
+                 * @param {Object} bounds - Map bounds
+                 * @returns {Array} - Mock hotspot data
+                 */
+                function generateMockHotspots(bounds) {
+                    console.warn('[RouteSystem] 🎭 DEMO MODE: Generating mock crime hotspots');
+                    
+                    const hotspots = [];
+                    const numHotspots = 5 + Math.floor(Math.random() * 5); // 5-10 hotspots
+                    const crimeTypes = ['Theft', 'Assault', 'Robbery', 'Vandalism', 'Fraud'];
+                    
+                    let centerLat = 12.9716;
+                    let centerLng = 77.5946;
+                    let latRange = 0.1;
+                    let lngRange = 0.1;
+                    
+                    if (bounds && bounds.isValid && bounds.isValid()) {
+                        centerLat = (bounds.getNorth() + bounds.getSouth()) / 2;
+                        centerLng = (bounds.getEast() + bounds.getWest()) / 2;
+                        latRange = (bounds.getNorth() - bounds.getSouth()) / 2;
+                        lngRange = (bounds.getEast() - bounds.getWest()) / 2;
+                    }
+                    
+                    for (let i = 0; i < numHotspots; i++) {
+                        const lat = centerLat + (Math.random() - 0.5) * latRange;
+                        const lng = centerLng + (Math.random() - 0.5) * lngRange;
+                        const crimeRate = 0.05 + Math.random() * 0.1; // 5-15%
+                        
+                        hotspots.push({
+                            lat: lat,
+                            lng: lng,
+                            crime_type: crimeTypes[i % crimeTypes.length],
+                            crime_rate: crimeRate,
+                            night_risk: crimeRate * 1.5,
+                            day_risk: crimeRate * 0.7,
+                            road_id: `DEMO_ROAD_${i + 1}`,
+                            severity: crimeRate >= 0.10 ? 'high' : crimeRate >= 0.07 ? 'medium' : 'low',
+                            current_risk: CONFIG.safetyContext.timeOfDay === 'night' ? crimeRate * 1.5 : crimeRate * 0.7
+                        });
+                    }
+                    
+                    return hotspots;
+                }
+
+                /**
+                 * Deduplicate and limit hotspots to avoid cluttering the map
+                 * @param {Array} hotspots - Raw hotspot data
+                 * @param {number} maxCount - Maximum number of hotspots to display
+                 * @returns {Array} - Filtered hotspots
+                 */
+                function filterHotspotsForDisplay(hotspots, maxCount = 50) {
+                    const filtered = [];
+                    const seen = new Set();
+                    
+                    for (const hotspot of hotspots) {
+                        if (!hotspot || hotspot.lat === undefined || hotspot.lng === undefined) {
+                            continue;
+                        }
+                        const key = `${Number(hotspot.lat).toFixed(4)}:${Number(hotspot.lng).toFixed(4)}`;
+                        if (seen.has(key)) {
+                            continue;
+                        }
+                        seen.add(key);
+                        filtered.push(hotspot);
+                        if (filtered.length >= maxCount) {
+                            break;
+                        }
+                    }
+                    
+                    return filtered;
+                }
+                
+                /**
+                 * Load and display crime hotspots on map with demo fallback
+                 * @param {Object} bounds - Optional map bounds to filter hotspots
+                 */
+                async function loadAndDisplayHotspots(bounds = null) {
+                    // Check if hotspots should be shown
+                    const toggle = document.getElementById('hotspot-toggle-checkbox');
+                    if (toggle && !toggle.checked) {
+                        console.log('[RouteSystem] Hotspots disabled by user');
+                        // Store count as 0
+                        if (CONFIG.currentRoute) {
+                            CONFIG.currentRoute.hotspotCount = 0;
+                        }
+                        // Update metrics if route exists
+                        if (CONFIG.currentRoute && CONFIG.currentRoute.route) {
+                            displayRouteMetrics(
+                                CONFIG.currentRoute.route,
+                                CONFIG.currentRoute.routeType,
+                                CONFIG.currentRoute.metrics
+                            );
+                        }
+                        return;
+                    }
+                    
+                    console.log('[RouteSystem] Loading crime hotspots...');
+                    
+                    try {
+                        // Build API URL
+                        let url = '/api/crime-hotspots?time_of_day=' + CONFIG.safetyContext.timeOfDay;
+                        
+                        // Add bounds if provided
+                        if (bounds && bounds.isValid && bounds.isValid()) {
+                            const boundsStr = `${bounds.getSouth()},${bounds.getWest()},${bounds.getNorth()},${bounds.getEast()}`;
+                            url += '&bounds=' + encodeURIComponent(boundsStr);
+                        }
+                        
+                        const response = await fetch(url, {
+                            signal: AbortSignal.timeout(3000) // 3 second timeout
+                        });
+                        
+                        if (!response.ok) {
+                            throw new Error(`API error: ${response.status}`);
+                        }
+                        
+                        const data = await response.json();
+                        const hotspots = data.hotspots || [];
+                        
+                        console.log(`[RouteSystem] Loaded ${hotspots.length} crime hotspots`);
+                        
+                        // Store hotspot count for metrics
+                        if (CONFIG.currentRoute) {
+                            CONFIG.currentRoute.hotspotCount = hotspots.length;
+                        }
+                        
+                        // Clear existing hotspots
+                        clearHotspots();
+                        
+                        // Limit hotspots to avoid clutter (dedupe + cap at 50)
+                        const displayHotspots = filterHotspotsForDisplay(hotspots, 50);
+                        if (hotspots.length > displayHotspots.length) {
+                            console.log(`[RouteSystem] Limiting hotspots to ${displayHotspots.length} to avoid clutter (${hotspots.length} total)`);
+                        }
+                        
+                        // Create marker group for better management
+                        CONFIG.hotspotGroup = L.layerGroup();
+                        
+                        // Add markers for each hotspot
+                        displayHotspots.forEach(hotspot => {
+                            const marker = createHotspotMarker(hotspot);
+                            marker.addTo(CONFIG.hotspotGroup);
+                            CONFIG.hotspotLayers.push(marker);
+                        });
+                        
+                        // Add group to map
+                        CONFIG.hotspotGroup.addTo(CONFIG.map);
+                        
+                        console.log('[RouteSystem] ✅ Crime hotspots displayed on map');
+                        
+                        // Update metrics display with new hotspot count
+                        if (CONFIG.currentRoute && CONFIG.currentRoute.route) {
+                            displayRouteMetrics(
+                                CONFIG.currentRoute.route,
+                                CONFIG.currentRoute.routeType,
+                                CONFIG.currentRoute.metrics
+                            );
+                        }
+                        
+                    } catch (error) {
+                        // Check if it's a network error
+                        const isNetworkError = error.name === 'AbortError' || 
+                                             error.name === 'TypeError' || 
+                                             error.message.includes('Failed to fetch');
+                        
+                        if (isNetworkError || error.message.includes('API error')) {
+                            console.warn('[RouteSystem] ⚠️ Hotspot API unavailable, using demo data');
+                            CONFIG.demoMode.active = true;
+                            
+                            // Generate mock hotspots
+                            const mockHotspots = generateMockHotspots(bounds);
+                            
+                            // Store hotspot count
+                            if (CONFIG.currentRoute) {
+                                CONFIG.currentRoute.hotspotCount = mockHotspots.length;
+                            }
+                            
+                            // Clear existing hotspots
+                            clearHotspots();
+                            
+                            // Create marker group
+                            CONFIG.hotspotGroup = L.layerGroup();
+                            
+                            // Add mock hotspot markers (dedupe + cap at 50)
+                            const displayMockHotspots = filterHotspotsForDisplay(mockHotspots, 50);
+                            displayMockHotspots.forEach(hotspot => {
+                                const marker = createHotspotMarker(hotspot);
+                                marker.addTo(CONFIG.hotspotGroup);
+                                CONFIG.hotspotLayers.push(marker);
+                            });
+                            
+                            // Add group to map
+                            CONFIG.hotspotGroup.addTo(CONFIG.map);
+                            
+                            console.log('[RouteSystem] ✅ Mock crime hotspots displayed on map');
+                            
+                            // Update metrics
+                            if (CONFIG.currentRoute && CONFIG.currentRoute.route) {
+                                displayRouteMetrics(
+                                    CONFIG.currentRoute.route,
+                                    CONFIG.currentRoute.routeType,
+                                    CONFIG.currentRoute.metrics
+                                );
+                            }
+                        } else {
+                            console.error('[RouteSystem] Error loading hotspots:', error);
+                            // Store count as 0 on error
+                            if (CONFIG.currentRoute) {
+                                CONFIG.currentRoute.hotspotCount = 0;
+                            }
+                        }
+                    }
+                }
+                
+                /**
+                 * Toggle hotspot visibility
+                 */
+                function toggleHotspots() {
+                    const toggle = document.getElementById('hotspot-toggle-checkbox');
+                    if (!toggle) return;
+                    
+                    if (toggle.checked) {
+                        // Show hotspots
+                        console.log('[RouteSystem] Showing crime hotspots');
+                        if (CONFIG.map) {
+                            const bounds = CONFIG.map.getBounds();
+                            if (bounds.isValid && bounds.isValid()) {
+                                loadAndDisplayHotspots(bounds);
+                            } else {
+                                loadAndDisplayHotspots();
+                            }
+                        }
+                    } else {
+                        // Hide hotspots
+                        console.log('[RouteSystem] Hiding crime hotspots');
+                        clearHotspots();
+                    }
+                }
+                
+                /**
+                 * Create a marker for a crime hotspot
+                 * @param {Object} hotspot - Hotspot data
+                 * @returns {L.Marker} - Leaflet marker
+                 */
+                function createHotspotMarker(hotspot) {
+                    const severity = hotspot.severity || 'low';
+                    const crimeRate = (hotspot.crime_rate * 100).toFixed(1);
+                    const currentRisk = (hotspot.current_risk * 100).toFixed(1);
+                    const crimeType = hotspot.crime_type || 'Unknown';
+                    const severityLabel = severity.charAt(0).toUpperCase() + severity.slice(1);
+                    
+                    // Choose marker color and radius based on severity
+                    let markerColor, radius;
+                    switch(severity) {
+                        case 'high':
+                            markerColor = '#f44336';
+                            radius = 10;
+                            break;
+                        case 'medium':
+                            markerColor = '#ff9800';
+                            radius = 8;
+                            break;
+                        default:
+                            markerColor = '#fdd835';
+                            radius = 6;
+                    }
+
+                    // Create circle marker to reduce visual clutter
+                    const marker = L.circleMarker([hotspot.lat, hotspot.lng], {
+                        radius: radius,
+                        color: markerColor,
+                        fillColor: markerColor,
+                        fillOpacity: 0.45,
+                        weight: 2,
+                        opacity: 0.9,
+                        pane: 'markerPane'
+                    });
+                    
+                    // Create tooltip with crime information
+                    const tooltipContent = `
+                        <div class="hotspot-card" style="min-width: 210px;">
+                            <div class="hotspot-header">
+                                <span>⚠️ Crime Hotspot</span>
+                                <span class="hotspot-badge ${severity}">${severityLabel}</span>
+                            </div>
+                            <div class="hotspot-row">
+                                <span class="hotspot-label">Type</span>
+                                <span>${crimeType}</span>
+                            </div>
+                            <div class="hotspot-row">
+                                <span class="hotspot-label">Crime Rate</span>
+                                <span>${crimeRate}%</span>
+                            </div>
+                            <div class="hotspot-row">
+                                <span class="hotspot-label">Current Risk</span>
+                                <span>${currentRisk}%</span>
+                            </div>
+                            <div class="hotspot-row">
+                                <span class="hotspot-label">Day Risk</span>
+                                <span>${(hotspot.day_risk * 100).toFixed(1)}%</span>
+                            </div>
+                            <div class="hotspot-row">
+                                <span class="hotspot-label">Night Risk</span>
+                                <span>${(hotspot.night_risk * 100).toFixed(1)}%</span>
+                            </div>
+                            <div class="hotspot-footer">
+                                Road ID: ${hotspot.road_id || 'N/A'}
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Add tooltip (shows on hover)
+                    marker.bindTooltip(tooltipContent, {
+                        permanent: false,
+                        direction: 'top',
+                        offset: [0, -10],
+                        className: 'hotspot-tooltip',
+                        opacity: 0.95
+                    });
+                    
+                    // Add popup (shows on click)
+                    marker.bindPopup(tooltipContent, {
+                        maxWidth: 250,
+                        className: 'hotspot-popup'
+                    });
+                    
+                    return marker;
+                }
+                
+                // ====================================================================
+                // Route Visualization Functions
+                // ====================================================================
+                
+                /**
+                 * Create Leaflet polyline from route coordinates
+                 * Handles OSRM routes (which follow real roads) and mock routes
+                 * NO straight line fallbacks - routes must come from OSRM or have valid coordinates
+                 * @param {Object} route - Route object with coordinates (OSRM or compatible format)
+                 * @param {string} color - Color for the route
+                 * @param {number} weight - Line weight
+                 * @param {number} opacity - Line opacity
+                 * @returns {L.Polyline} - Leaflet polyline layer
+                 */
+                function createRoutePolyline(route, color, weight = 6, opacity = 0.8) {
+                    // Extract coordinates using the unified function
+                    // This will handle OSRM format (osrmCoordinates or path) and legacy formats
+                    const coordinates = extractRouteCoordinates(route);
+                    
+                    // Validate that we have coordinates - no straight line fallback
+                    if (!coordinates || coordinates.length === 0) {
+                        console.error('[RouteSystem] Cannot create route polyline: no coordinates available');
+                        console.error('[RouteSystem] Route object:', route);
+                        return null;
+                    }
+                    
+                    // Create Leaflet polyline with the extracted coordinates
+                    // These coordinates follow real roads from OSRM, so the route will curve naturally
+                    const polyline = L.polyline(coordinates, {
+                        color: color,
+                        weight: weight,
+                        opacity: opacity,
+                        smoothFactor: 1.0
+                    });
+                    
+                    return polyline;
+                }
+                
+                /**
+                 * Add route to map with markers
+                 * @param {Object} route - Route object with coordinates
+                 * @param {string} routeType - 'fastest' or 'safest'
+                 * @param {Object} metrics - Route metrics object
+                 * @param {Object} routeData - Full route data object (optional)
+                 */
+                function displayRoute(route, routeType, metrics, routeData = null) {
+                    clearRoutes();
+                    
+                    const color = CONFIG.COLORS[routeType] || CONFIG.COLORS.fastest;
+                    const polyline = createRoutePolyline(route, color);
+                    
+                    if (!polyline) {
+                        showError('Failed to create route visualization');
+                        return;
+                    }
+                    
+                    // Add to map
+                    polyline.addTo(CONFIG.map);
+                    CONFIG.routeLayers.push(polyline);
+                    
+                    // Add start and end markers
+                    if (route.legs && route.legs.length > 0) {
+                        const start = route.legs[0].start_location;
+                        const end = route.legs[route.legs.length - 1].end_location;
+                        
+                        // Handle both numeric values and function-based lat/lng values
+                        const startLat = typeof start.lat === 'function' ? start.lat() : start.lat;
+                        const startLng = typeof start.lng === 'function' ? start.lng() : start.lng;
+                        const endLat = typeof end.lat === 'function' ? end.lat() : end.lat;
+                        const endLng = typeof end.lng === 'function' ? end.lng() : end.lng;
+                        
+                        const startMarker = L.marker([startLat, startLng], {
+                            icon: L.AwesomeMarkers.icon({
+                                icon: 'play',
+                                markerColor: 'green',
+                                prefix: 'fa'
+                            })
+                        }).addTo(CONFIG.map).bindPopup('Start Location');
+                        
+                        const endMarker = L.marker([endLat, endLng], {
+                            icon: L.AwesomeMarkers.icon({
+                                icon: 'flag',
+                                markerColor: 'red',
+                                prefix: 'fa'
+                            })
+                        }).addTo(CONFIG.map).bindPopup('Destination');
+                        
+                        CONFIG.routeLayers.push(startMarker, endMarker);
+                    }
+                    
+                    // Fit map to route bounds
+                    let routeBounds = null;
+                    try {
+                        routeBounds = polyline.getBounds();
+                        CONFIG.map.fitBounds(routeBounds, { padding: [50, 50] });
+                    } catch (error) {
+                        console.warn('[RouteSystem] Error fitting bounds:', error);
+                    }
+                    
+                    // Store current route
+                    CONFIG.currentRoute = { route, routeType, metrics };
+                    
+                    // Check if this is a demo route
+                    if (routeData.demoMode) {
+                        console.log('[RouteSystem] 🎭 Displaying demo route');
+                        CONFIG.currentRoute.demoMode = true;
+                    }
+                    
+                    // Display metrics
+                    displayRouteMetrics(route, routeType, metrics);
+                    
+                    // Load and display crime hotspots for the route area
+                    if (routeBounds) {
+                        loadAndDisplayHotspots(routeBounds);
+                    } else {
+                        // If no bounds, load all hotspots (may be many, but better than nothing)
+                        loadAndDisplayHotspots();
+                    }
+                }
+
+                /**
+                 * Display fastest and safest routes simultaneously
+                 * @param {Object} bundle - {fastest, safest, selectedType}
+                 */
+                function displayRouteSet(bundle) {
+                    clearRoutes();
+                    clearOverlays();
+
+                    const fastest = bundle.fastest;
+                    const safest = bundle.safest;
+                    const selectedType = bundle.selectedType;
+
+                    const fastestLine = createRoutePolyline(
+                        fastest.route,
+                        CONFIG.COLORS.fastest,
+                        selectedType === 'fastest' ? 7 : 4,
+                        selectedType === 'fastest' ? 0.9 : 0.4
+                    );
+                    const safestLine = createRoutePolyline(
+                        safest.route,
+                        CONFIG.COLORS.safest,
+                        selectedType === 'safest' ? 7 : 4,
+                        selectedType === 'safest' ? 0.9 : 0.4
+                    );
+
+                    if (fastestLine) {
+                        fastestLine.addTo(CONFIG.map);
+                        if (selectedType !== 'fastest') {
+                            fastestLine.setStyle({ dashArray: '6 6' });
+                        }
+                        CONFIG.routeLayers.push(fastestLine);
+                    }
+                    if (safestLine) {
+                        safestLine.addTo(CONFIG.map);
+                        if (selectedType !== 'safest') {
+                            safestLine.setStyle({ dashArray: '6 6' });
+                        }
+                        CONFIG.routeLayers.push(safestLine);
+                    }
+
+                    const selected = selectedType === 'safest' ? safest : fastest;
+                    if (selected.route.legs && selected.route.legs.length > 0) {
+                        const start = selected.route.legs[0].start_location;
+                        const end = selected.route.legs[selected.route.legs.length - 1].end_location;
+                        const startLat = typeof start.lat === 'function' ? start.lat() : start.lat;
+                        const startLng = typeof start.lng === 'function' ? start.lng() : start.lng;
+                        const endLat = typeof end.lat === 'function' ? end.lat() : end.lat;
+                        const endLng = typeof end.lng === 'function' ? end.lng() : end.lng;
+
+                        setSelectionMarker('start', { lat: startLat, lng: startLng });
+                        setSelectionMarker('end', { lat: endLat, lng: endLng });
+
+                        const startInput = document.getElementById('start-location');
+                        const endInput = document.getElementById('end-location');
+                        if (startInput) {
+                            startInput.value = `${startLat.toFixed(5)},${startLng.toFixed(5)}`;
+                        }
+                        if (endInput) {
+                            endInput.value = `${endLat.toFixed(5)},${endLng.toFixed(5)}`;
+                        }
+                    }
+
+                    const selectedLine = selectedType === 'safest' ? safestLine : fastestLine;
+                    if (selectedLine) {
+                        try {
+                            const bounds = selectedLine.getBounds();
+                            CONFIG.map.fitBounds(bounds, { padding: [50, 50] });
+                            loadAndDisplayHotspots(bounds);
+                        } catch (error) {
+                            loadAndDisplayHotspots();
+                        }
+                    }
+
+                    CONFIG.currentRoute = {
+                        route: selected.route,
+                        metrics: selected.metrics,
+                        routeType: selectedType,
+                        safetyDetails: selected.safetyDetails,
+                        alternatives: bundle.alternatives || [],
+                        fastestRoute: fastest.route,
+                        safestRoute: safest.route
+                    };
+
+                    displayRouteMetrics(selected.route, selectedType, selected.metrics);
+                    updateTurnByTurn(selected.route);
+                    updateTrafficOverlay(selected.route);
+                    updateIncidentAlerts(selected.route);
+                }
+                
+                // ====================================================================
+                // Route Calculation Functions
+                // ====================================================================
+                
+                /**
+                 * Generate mock route data for demo mode
+                 * @param {Object|string} origin - Origin location
+                 * @param {Object|string} destination - Destination location
+                 * @param {string} routeType - 'fastest' or 'safest'
+                 * @returns {Object} - Mock route data
+                 */
+                function generateMockRoute(origin, destination, routeType) {
+                    console.warn('[RouteSystem] 🎭 DEMO MODE: Generating mock route data');
+                    console.warn('[RouteSystem] This is simulated route data for demonstration purposes');
+                    
+                    // Parse origin and destination
+                    let originLat, originLng, destLat, destLng;
+                    
+                    if (typeof origin === 'object') {
+                        originLat = origin.lat;
+                        originLng = origin.lng;
+                    } else {
+                        // Default to Bengaluru center if address
+                        originLat = 12.9716;
+                        originLng = 77.5946;
+                    }
+                    
+                    if (typeof destination === 'object') {
+                        destLat = destination.lat;
+                        destLng = destination.lng;
+                    } else {
+                        // Default to nearby location if address
+                        destLat = 12.9352;
+                        destLng = 77.6245;
+                    }
+                    
+                    // Generate intermediate points for a realistic route
+                    const numPoints = 8;
+                    const path = [];
+                    for (let i = 0; i <= numPoints; i++) {
+                        const t = i / numPoints;
+                        const lat = originLat + (destLat - originLat) * t + (Math.random() - 0.5) * 0.01;
+                        const lng = originLng + (destLng - originLng) * t + (Math.random() - 0.5) * 0.01;
+                        path.push([lat, lng]);
+                    }
+                    
+                    // Calculate distance (Haversine)
+                    const R = 6371; // Earth radius in km
+                    const dLat = (destLat - originLat) * Math.PI / 180;
+                    const dLng = (destLng - originLng) * Math.PI / 180;
+                    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                              Math.cos(originLat * Math.PI / 180) * Math.cos(destLat * Math.PI / 180) *
+                              Math.sin(dLng/2) * Math.sin(dLng/2);
+                    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                    const distanceKm = R * c;
+                    
+                    // Estimate duration (assume average speed of 30 km/h)
+                    const durationMinutes = Math.round((distanceKm / 30) * 60);
+                    
+                    // Create mock route object compatible with current OSRM-based display
+                    // Store path for easy extraction without any encoded polylines
+                    const mockRoute = {
+                        path: path, // Store path directly for easy extraction
+                        legs: [{
+                            distance: {
+                                value: distanceKm * 1000, // meters
+                                text: `${distanceKm.toFixed(1)} km`
+                            },
+                            duration: {
+                                value: durationMinutes * 60, // seconds
+                                text: `${durationMinutes} min`
+                            },
+                            start_location: {
+                                lat: originLat,
+                                lng: originLng
+                            },
+                            end_location: {
+                                lat: destLat,
+                                lng: destLng
+                            }
+                        }]
+                    };
+                    
+                    const metrics = {
+                        distance: {
+                            meters: distanceKm * 1000,
+                            kilometers: distanceKm.toFixed(2),
+                            miles: (distanceKm * 0.621371).toFixed(2)
+                        },
+                        duration: {
+                            seconds: durationMinutes * 60,
+                            minutes: durationMinutes,
+                            hours: (durationMinutes / 60).toFixed(2)
+                        }
+                    };
+                    
+                    return { route: mockRoute, metrics, routeType, demoMode: true };
+                }
+
+                /**
+                 * Build demo-safe fallback route data with safety analysis
+                 * Ensures UI never breaks when OSRM or backend fails
+                 * @param {Object|string} origin - Origin location
+                 * @param {Object|string} destination - Destination location
+                 * @param {string} routeType - 'fastest' or 'safest'
+                 * @param {string} reason - Reason for demo fallback
+                 * @returns {Object} - Demo route data with safety details
+                 */
+                function buildDemoRouteData(origin, destination, routeType, reason) {
+                    console.warn('[RouteSystem] 🎭 DEMO MODE fallback:', reason);
+                    CONFIG.demoMode.active = true;
+                    CONFIG.demoMode.reason = reason;
+                    showDemoModeIndicator(reason);
+
+                    const mockRoute = generateMockRoute(origin, destination, routeType);
+                    const coordinates = extractRouteCoordinates(mockRoute.route);
+                    const mockSafety = generateMockSafetyData(
+                        coordinates,
+                        CONFIG.safetyContext.timeOfDay,
+                        CONFIG.safetyContext.weather
+                    );
+                    const mockSteps = [
+                        { instruction: 'Start and head to the first segment', distance: 500, location: coordinates[0] },
+                        { instruction: 'Continue toward the destination', distance: 1200, location: coordinates[Math.floor(coordinates.length / 2)] },
+                        { instruction: 'Arrive at destination', distance: 200, location: coordinates[coordinates.length - 1] }
+                    ];
+                    mockRoute.route.turnByTurn = mockSteps;
+
+                    return {
+                        route: mockRoute.route,
+                        metrics: mockRoute.metrics,
+                        routeType: routeType,
+                        safetyDetails: mockSafety,
+                        alternatives: [{
+                            route: mockRoute.route,
+                            metrics: mockRoute.metrics,
+                            safetyScore: mockSafety.safety_score
+                        }],
+                        demoMode: true
+                    };
+                }
+                
+                /**
+                 * Fetch routes from OSRM (OpenStreetMap Routing Machine) API
+                 * OSRM returns routes that follow real roads, turns, and junctions
+                 * @param {number} startLng - Start longitude
+                 * @param {number} startLat - Start latitude
+                 * @param {number} endLng - End longitude
+                 * @param {number} endLat - End latitude
+                 * @param {boolean} includeAlternatives - Whether to request alternative routes
+                 * @returns {Promise<Array>} - Promise resolving to OSRM routes array
+                 */
+                async function fetchOSRMRoutes(startLng, startLat, endLng, endLat, includeAlternatives = true) {
+                    // OSRM requires coordinates in longitude,latitude order
+                    const coordinates = `${startLng},${startLat};${endLng},${endLat}`;
+                    
+                    // Build OSRM API URL with required parameters
+                    // overview=full: Get full geometry details
+                    // geometries=geojson: Get coordinates in GeoJSON format
+                    // alternatives=true: Request multiple alternative routes
+                    const params = new URLSearchParams({
+                        overview: 'full',
+                        geometries: 'geojson',
+                        steps: 'true',
+                        alternatives: includeAlternatives ? 'true' : 'false'
+                    });
+                    const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${coordinates}?${params.toString()}`;
+                    
+                    console.log('[RouteSystem] Fetching routes from OSRM API...');
+                    console.log('[RouteSystem] OSRM URL:', osrmUrl);
+                    
+                    try {
+                        const response = await fetch(osrmUrl);
+                        
+                        if (!response.ok) {
+                            throw new Error(`OSRM API error: ${response.status} ${response.statusText}`);
+                        }
+                        
+                        const data = await response.json();
+                        
+                        // Check if route was found
+                        if (data.code !== 'Ok' || !data.routes || data.routes.length === 0) {
+                            throw new Error(`OSRM route not found: ${data.code}`);
+                        }
+                        
+                        console.log('[RouteSystem] ✅ OSRM routes fetched successfully');
+                        console.log('[RouteSystem] Route count:', data.routes.length);
+                        
+                        return data.routes;
+                    } catch (error) {
+                        console.error('[RouteSystem] OSRM API error:', error);
+                        throw error;
+                    }
+                }
+                
+                /**
+                 * Convert a single OSRM route to a format compatible with existing display functions
+                 * OSRM returns coordinates as [longitude, latitude], Leaflet needs [latitude, longitude]
+                 * @param {Object} osrmRoute - OSRM route object
+                 * @param {Object} origin - Origin location {lat, lng}
+                 * @param {Object} destination - Destination location {lat, lng}
+                 * @returns {Object} - Route object in compatible format
+                 */
+                function convertOSRMRoute(osrmRoute, origin, destination) {
+                    // Extract coordinates from OSRM GeoJSON geometry
+                    // OSRM returns coordinates as [longitude, latitude] arrays
+                    const osrmCoordinates = osrmRoute.geometry.coordinates;
+                    
+                    // Convert OSRM coordinates [lng, lat] to Leaflet format [lat, lng]
+                    // This ensures the route follows real roads and curves naturally
+                    const leafletCoordinates = osrmCoordinates.map(coord => [coord[1], coord[0]]);
+                    
+                    // Extract distance and duration from OSRM response
+                    const distanceMeters = osrmRoute.distance; // OSRM returns distance in meters
+                    const durationSeconds = osrmRoute.duration; // OSRM returns duration in seconds
+
+                    // Build turn-by-turn steps from OSRM legs
+                    const turnByTurn = [];
+                    if (osrmRoute.legs && Array.isArray(osrmRoute.legs)) {
+                        osrmRoute.legs.forEach(leg => {
+                            if (leg.steps && Array.isArray(leg.steps)) {
+                                leg.steps.forEach(step => {
+                                    const instruction = formatStepInstruction(step);
+                                    if (instruction) {
+                                        turnByTurn.push({
+                                            instruction: instruction,
+                                            distance: step.distance,
+                                            duration: step.duration,
+                                            location: step.maneuver && step.maneuver.location
+                                                ? [step.maneuver.location[1], step.maneuver.location[0]]
+                                                : null
+                                        });
+                                    }
+                                });
+                            }
+                        });
+                    }
+                    
+                    // Create route object compatible with existing display functions
+                    const route = {
+                        // Store OSRM coordinates directly for easy extraction
+                        osrmCoordinates: leafletCoordinates,
+                        path: leafletCoordinates, // For backward compatibility
+                        turnByTurn: turnByTurn,
+                        
+                        // Create legs structure compatible with existing code
+                        legs: [{
+                            distance: {
+                                value: Math.round(distanceMeters),
+                                text: `${(distanceMeters / 1000).toFixed(2)} km`
+                            },
+                            duration: {
+                                value: Math.round(durationSeconds),
+                                text: `${Math.round(durationSeconds / 60)} min`
+                            },
+                            start_location: {
+                                lat: origin.lat,
+                                lng: origin.lng
+                            },
+                            end_location: {
+                                lat: destination.lat,
+                                lng: destination.lng
+                            }
+                        }]
+                    };
+                    
+                    return route;
+                }
+
+                /**
+                 * Create a readable step instruction from OSRM step data
+                 * @param {Object} step - OSRM step
+                 * @returns {string} - Instruction text
+                 */
+                function formatStepInstruction(step) {
+                    if (!step || !step.maneuver) {
+                        return '';
+                    }
+                    const type = step.maneuver.type || 'continue';
+                    const modifier = step.maneuver.modifier || '';
+                    const name = step.name ? ` onto ${step.name}` : '';
+
+                    switch (type) {
+                        case 'depart':
+                            return `Start${name}`;
+                        case 'arrive':
+                            return 'Arrive at destination';
+                        case 'roundabout':
+                            return `Enter roundabout${name}`;
+                        case 'merge':
+                            return `Merge${name}`;
+                        case 'fork':
+                            return `Keep ${modifier || 'straight'}${name}`;
+                        case 'turn':
+                            return `Turn ${modifier || 'straight'}${name}`;
+                        case 'end of road':
+                            return `At the end of the road, turn ${modifier || 'straight'}${name}`;
+                        default:
+                            return `Continue${name}`;
+                    }
+                }
+
+                /**
+                 * Distance between two lat/lng points in kilometers
+                 */
+                function haversineKm(lat1, lng1, lat2, lng2) {
+                    const r = 6371;
+                    const dLat = (lat2 - lat1) * Math.PI / 180;
+                    const dLng = (lng2 - lng1) * Math.PI / 180;
+                    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                        Math.sin(dLng / 2) * Math.sin(dLng / 2);
+                    return 2 * r * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+                }
+
+                /**
+                 * Find nearest coordinate index on route
+                 */
+                function nearestRouteIndex(coords, lat, lng) {
+                    let bestIndex = 0;
+                    let bestDist = Infinity;
+                    coords.forEach((coord, idx) => {
+                        const dist = haversineKm(lat, lng, coord[0], coord[1]);
+                        if (dist < bestDist) {
+                            bestDist = dist;
+                            bestIndex = idx;
+                        }
+                    });
+                    return { index: bestIndex, distanceKm: bestDist };
+                }
+
+                /**
+                 * Calculate remaining distance along route from an index
+                 */
+                function remainingDistanceKm(coords, startIndex) {
+                    let distance = 0;
+                    for (let i = startIndex; i < coords.length - 1; i++) {
+                        distance += haversineKm(coords[i][0], coords[i][1], coords[i + 1][0], coords[i + 1][1]);
+                    }
+                    return distance;
+                }
+                
+                /**
+                 * Calculate fastest route using OSRM (OpenStreetMap Routing Machine) API
+                 * Routes follow real roads, turns, and junctions - no straight lines
+                 * @param {Object|string} origin - Origin location {lat, lng} or address string
+                 * @param {Object|string} destination - Destination location {lat, lng} or address string
+                 * @returns {Promise<Object>} - Promise resolving to route data
+                 */
+                async function calculateFastestRoute(origin, destination) {
+                    const bundle = await calculateRoutesBundle(origin, destination);
+                    return {
+                        route: bundle.fastest.route,
+                        metrics: bundle.fastest.metrics,
+                        routeType: 'fastest',
+                        safetyDetails: bundle.fastest.safetyDetails,
+                        alternatives: bundle.alternatives,
+                        demoMode: bundle.demoMode
+                    };
+                }
+                
+                /**
+                 * Calculate safest route using OSRM and safety analysis
+                 * Routes follow real roads, turns, and junctions - no straight lines
+                 * @param {Object|string} origin - Origin location {lat, lng} or address string
+                 * @param {Object|string} destination - Destination location {lat, lng} or address string
+                 * @returns {Promise<Object>} - Promise resolving to safest route data
+                 */
+                async function calculateSafestRoute(origin, destination) {
+                    const bundle = await calculateRoutesBundle(origin, destination);
+                    return {
+                        route: bundle.safest.route,
+                        metrics: bundle.safest.metrics,
+                        routeType: 'safest',
+                        safetyDetails: bundle.safest.safetyDetails,
+                        alternatives: bundle.alternatives,
+                        demoMode: bundle.demoMode
+                    };
+                }
+                
+                /**
+                 * Analyze multiple routes for safety scores
+                 * @param {Array} routes - Array of route objects
+                 * @returns {Promise<Array>} - Array of routes with safety scores
+                 */
+                async function analyzeRoutesForSafety(routes) {
+                    const routesWithSafety = [];
+                    
+                    for (const route of routes) {
+                        try {
+                            // Extract coordinates from route
+                            const coordinates = extractRouteCoordinates(route);
+                            
+                            // Send to backend for safety analysis
+                            const safetyData = await fetchRouteSafety(coordinates);
+                            
+                            // Calculate route metrics
+                            const metrics = extractRouteMetrics(route);
+                            
+                            // Extract hotspot count from safety data
+                            const hotspotCount = safetyData.hotspot_count || 
+                                              safetyData.route_analysis?.filter(seg => seg.proximity_risk > 0.1).length || 
+                                              0;
+                            
+                            routesWithSafety.push({
+                                route: route,
+                                metrics: metrics,
+                                safetyScore: safetyData.safety_score || 0.5,
+                                safetyDetails: {
+                                    ...safetyData,
+                                    hotspot_count: hotspotCount
+                                }
+                            });
+                        } catch (error) {
+                            console.warn('[RouteSystem] Error analyzing route safety:', error);
+                            // Fallback: use default safety score
+                            const metrics = extractRouteMetrics(route);
+                            routesWithSafety.push({
+                                route: route,
+                                metrics: metrics,
+                                safetyScore: 0.5,
+                                safetyDetails: { 
+                                    error: error.message,
+                                    safety_score: 0.5,
+                                    hotspot_count: 0
+                                }
+                            });
+                        }
+                    }
+                    
+                    return routesWithSafety;
+                }
+
+                /**
+                 * Calculate fastest and safest routes from a single OSRM request
+                 * @param {Object|string} origin - Origin location {lat, lng} or address string
+                 * @param {Object|string} destination - Destination location {lat, lng} or address string
+                 * @returns {Promise<Object>} - Bundle with fastest/safest routes
+                 */
+                async function calculateRoutesBundle(origin, destination) {
+                    console.log('[RouteSystem] Calculating route bundle using OSRM...');
+
+                    try {
+                        let originLat, originLng, destLat, destLng;
+
+                        if (typeof origin === 'object') {
+                            originLat = origin.lat;
+                            originLng = origin.lng;
+                        } else {
+                            return {
+                                fastest: buildDemoRouteData(origin, destination, 'fastest', 'Address geocoding not available - Using demo data'),
+                                safest: buildDemoRouteData(origin, destination, 'safest', 'Address geocoding not available - Using demo data'),
+                                demoMode: true
+                            };
+                        }
+
+                        if (typeof destination === 'object') {
+                            destLat = destination.lat;
+                            destLng = destination.lng;
+                        } else {
+                            return {
+                                fastest: buildDemoRouteData(origin, destination, 'fastest', 'Address geocoding not available - Using demo data'),
+                                safest: buildDemoRouteData(origin, destination, 'safest', 'Address geocoding not available - Using demo data'),
+                                demoMode: true
+                            };
+                        }
+
+                        const osrmRoutes = await fetchOSRMRoutes(originLng, originLat, destLng, destLat, true);
+                        const candidateRoutes = osrmRoutes.map(osrmRoute => convertOSRMRoute(
+                            osrmRoute,
+                            { lat: originLat, lng: originLng },
+                            { lat: destLat, lng: destLng }
+                        ));
+
+                        const routesWithSafety = await analyzeRoutesForSafety(candidateRoutes);
+                        if (routesWithSafety.length === 0) {
+                            throw new Error('No routes available for safety analysis');
+                        }
+
+                        const safestRoute = routesWithSafety.reduce((best, current) => {
+                            return current.safetyScore > best.safetyScore ? current : best;
+                        });
+
+                        const fastestRoute = routesWithSafety.reduce((fastest, current) => {
+                            return current.metrics.duration.seconds < fastest.metrics.duration.seconds ? current : fastest;
+                        }, routesWithSafety[0]);
+
+                        return {
+                            fastest: {
+                                route: fastestRoute.route,
+                                metrics: fastestRoute.metrics,
+                                safetyDetails: fastestRoute.safetyDetails
+                            },
+                            safest: {
+                                route: safestRoute.route,
+                                metrics: safestRoute.metrics,
+                                safetyDetails: safestRoute.safetyDetails
+                            },
+                            alternatives: routesWithSafety
+                        };
+                    } catch (error) {
+                        console.error('[RouteSystem] Bundle route calculation error:', error);
+                        return {
+                            fastest: buildDemoRouteData(origin, destination, 'fastest', `OSRM API error - Using demo data (${error.message})`),
+                            safest: buildDemoRouteData(origin, destination, 'safest', `OSRM API error - Using demo data (${error.message})`),
+                            demoMode: true
+                        };
+                    }
+                }
+                
+                /**
+                 * Extract route coordinates from route object
+                 * Handles OSRM routes (osrmCoordinates or path) and demo/mock routes
+                 * NO straight line fallbacks - coordinates must come from actual routing
+                 * @param {Object} route - Route object (OSRM format or compatible)
+                 * @returns {Array} - Array of [latitude, longitude] coordinates for Leaflet
+                 */
+                function extractRouteCoordinates(route) {
+                    // Priority 1: OSRM coordinates (from OSRM API response)
+                    // OSRM routes store coordinates in osrmCoordinates or path array
+                    // These are already in Leaflet format [lat, lng] from convertOSRMRoute
+                    if (route.osrmCoordinates && Array.isArray(route.osrmCoordinates)) {
+                        console.log('[RouteSystem] Extracting OSRM coordinates:', route.osrmCoordinates.length);
+                        return route.osrmCoordinates;
+                    }
+                    
+                    // Priority 2: Direct path array (mock routes or converted routes)
+                    if (route.path && Array.isArray(route.path) && route.path.length > 0) {
+                        console.log('[RouteSystem] Extracting path coordinates:', route.path.length);
+                        return route.path;
+                    }
+                    
+                    // No coordinates found - return empty array (no straight line fallback)
+                    console.warn('[RouteSystem] No coordinates found in route object');
+                    return [];
+                }
+                
+                /**
+                 * Generate mock safety data for demo mode
+                 * @param {Array} coordinates - Route coordinates
+                 * @param {string} timeOfDay - Time of day context
+                 * @param {string} weather - Weather context
+                 * @returns {Object} - Mock safety analysis data
+                 */
+                function generateMockSafetyData(coordinates, timeOfDay, weather) {
+                    console.warn('[RouteSystem] 🎭 DEMO MODE: Generating mock safety data');
+                    console.warn('[RouteSystem] This is simulated data for demonstration purposes');
+                    
+                    // Calculate route characteristics for realistic mock data
+                    const routeLength = coordinates.length;
+                    const baseSafety = 0.75; // Base safety score
+                    
+                    // Adjust based on context
+                    let safetyScore = baseSafety;
+                    if (timeOfDay === 'night') {
+                        safetyScore -= 0.15; // Lower at night
+                    }
+                    if (weather === 'rain') {
+                        safetyScore -= 0.10; // Lower in rain
+                    } else if (weather === 'fog') {
+                        safetyScore -= 0.20; // Much lower in fog
+                    }
+                    
+                    // Add some variation based on route length
+                    const lengthFactor = Math.min(0.1, routeLength / 1000);
+                    safetyScore -= lengthFactor;
+                    
+                    // Ensure score is in valid range
+                    safetyScore = Math.max(0.3, Math.min(0.95, safetyScore));
+                    
+                    // Calculate crime rate (inverse of safety, with variation)
+                    const crimeRate = (1 - safetyScore) * 0.6 + (Math.random() * 0.1);
+                    const hotspotCount = Math.floor(crimeRate * 10) + (timeOfDay === 'night' ? 2 : 0);
+                    
+                    // Generate route analysis segments
+                    const segmentCount = Math.min(10, Math.floor(routeLength / 10));
+                    const routeAnalysis = [];
+                    for (let i = 0; i < segmentCount; i++) {
+                        const segmentIndex = Math.floor((i / segmentCount) * routeLength);
+                        if (segmentIndex < coordinates.length) {
+                            routeAnalysis.push({
+                                segment_index: i,
+                                coordinates: coordinates[segmentIndex],
+                                proximity_risk: crimeRate * (0.8 + Math.random() * 0.4),
+                                is_hotspot_nearby: Math.random() > 0.7
+                            });
+                        }
+                    }
+                    
+                    // Generate warnings if safety is low
+                    const warnings = [];
+                    if (safetyScore < 0.5) {
+                        warnings.push({
+                            severity: safetyScore < 0.4 ? 'high' : 'medium',
+                            message: `Route passes through areas with ${safetyScore < 0.4 ? 'high' : 'moderate'} crime risk`,
+                            segment_index: Math.floor(routeLength / 2)
+                        });
+                    }
+                    if (timeOfDay === 'night' && safetyScore < 0.6) {
+                        warnings.push({
+                            severity: 'medium',
+                            message: 'Night travel increases risk in this area',
+                            segment_index: 0
+                        });
+                    }
+                    if (weather === 'fog') {
+                        warnings.push({
+                            severity: 'medium',
+                            message: 'Fog conditions reduce visibility and safety',
+                            segment_index: 0
+                        });
+                    }
+                    
+                    return {
+                        safety_score: Math.round(safetyScore * 1000) / 1000,
+                        average_safety_score: Math.round(safetyScore * 1000) / 1000,
+                        hotspot_count: hotspotCount,
+                        average_proximity_risk: Math.round(crimeRate * 1000) / 1000,
+                        route_analysis: routeAnalysis,
+                        warnings: warnings,
+                        crime_rate: Math.round(crimeRate * 1000) / 1000,
+                        demo_mode: true,
+                        note: 'Demo mode: Simulated safety data'
+                    };
+                }
+                
+                /**
+                 * Fetch safety analysis from backend API with demo fallback
+                 * @param {Array} coordinates - Array of [lat, lng] coordinates
+                 * @returns {Promise<Object>} - Safety analysis data
+                 */
+                async function fetchRouteSafety(coordinates) {
+                    try {
+                        console.log('[RouteSystem] Fetching safety analysis with context:', CONFIG.safetyContext);
+                        
+                        const response = await fetch(CONFIG.SAFETY_API_URL, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                coordinates: coordinates,
+                                time_of_day: CONFIG.safetyContext.timeOfDay,
+                                weather: CONFIG.safetyContext.weather
+                            }),
+                            // Add timeout for demo scenarios
+                            signal: AbortSignal.timeout(5000) // 5 second timeout
+                        });
+                        
+                        if (!response.ok) {
+                            throw new Error(`API error: ${response.status}`);
+                        }
+                        
+                        const data = await response.json();
+                        console.log('[RouteSystem] ✅ Safety analysis received from backend');
+                        return data;
+                        
+                    } catch (error) {
+                        // Check if it's a network error or timeout
+                        const isNetworkError = error.name === 'AbortError' || 
+                                             error.name === 'TypeError' || 
+                                             error.message.includes('Failed to fetch') ||
+                                             error.message.includes('NetworkError');
+                        
+                        if (isNetworkError || error.message.includes('API error')) {
+                            console.warn('[RouteSystem] ⚠️ Backend API unavailable, entering DEMO MODE');
+                            console.warn('[RouteSystem] Error details:', error.message);
+                            CONFIG.demoMode.backendApiFailed = true;
+                            CONFIG.demoMode.active = true;
+                            CONFIG.demoMode.reason = 'Backend API unavailable';
+                            
+                            // Show demo mode indicator
+                            showDemoModeIndicator('Backend API unavailable - Using demo data');
+                        } else {
+                            console.error('[RouteSystem] Safety API error:', error);
+                        }
+                        
+                        // Return mock data for demo
+                        return generateMockSafetyData(
+                            coordinates,
+                            CONFIG.safetyContext.timeOfDay,
+                            CONFIG.safetyContext.weather
+                        );
+                    }
+                }
+                
+                /**
+                 * Extract metrics from route legs
+                 * @param {Object} route - Route object with legs
+                 * @returns {Object} - Route metrics
+                 */
+                function extractRouteMetrics(route) {
+                    let totalDistance = 0;
+                    let totalDuration = 0;
+                    
+                    route.legs.forEach(leg => {
+                        totalDistance += leg.distance.value; // meters
+                        totalDuration += leg.duration.value; // seconds
+                    });
+                    
+                    return {
+                        distance: {
+                            meters: totalDistance,
+                            kilometers: (totalDistance / 1000).toFixed(2),
+                            miles: (totalDistance * 0.000621371).toFixed(2)
+                        },
+                        duration: {
+                            seconds: totalDuration,
+                            minutes: Math.round(totalDuration / 60),
+                            hours: (totalDuration / 3600).toFixed(2)
+                        }
+                    };
+                }
+                
+                // ====================================================================
+                // UI Functions
+                // ====================================================================
+                
+                /**
+                 * Get risk level label based on safety score and context
+                 * @param {number} safetyScore - Safety score (0-1)
+                 * @param {string} timeOfDay - 'day' or 'night'
+                 * @param {string} weather - 'clear', 'rain', or 'fog'
+                 * @returns {Object} - {level: string, color: string, description: string}
+                 */
+                function getRiskLevel(safetyScore, timeOfDay, weather) {
+                    // Adjust thresholds based on context
+                    // Night and poor weather make routes inherently riskier
+                    let verySafeThreshold = 0.75;
+                    let safeThreshold = 0.60;
+                    let moderateThreshold = 0.40;
+                    
+                    // Night reduces thresholds (harder to achieve high safety)
+                    if (timeOfDay === 'night') {
+                        verySafeThreshold = 0.70;
+                        safeThreshold = 0.55;
+                        moderateThreshold = 0.35;
+                    }
+                    
+                    // Poor weather further reduces thresholds
+                    if (weather === 'rain') {
+                        verySafeThreshold -= 0.05;
+                        safeThreshold -= 0.05;
+                        moderateThreshold -= 0.05;
+                    } else if (weather === 'fog') {
+                        verySafeThreshold -= 0.10;
+                        safeThreshold -= 0.10;
+                        moderateThreshold -= 0.10;
+                    }
+                    
+                    // Determine risk level
+                    let level, color, description;
+                    if (safetyScore >= verySafeThreshold) {
+                        level = 'Very Safe';
+                        color = '#34a853'; // Green
+                        description = 'Excellent safety conditions';
+                    } else if (safetyScore >= safeThreshold) {
+                        level = 'Safe';
+                        color = '#8bc34a'; // Light green
+                        description = 'Good safety conditions';
+                    } else if (safetyScore >= moderateThreshold) {
+                        level = 'Moderate';
+                        color = '#ff9800'; // Orange
+                        description = 'Moderate safety, exercise caution';
+                    } else {
+                        level = 'Caution';
+                        color = '#f44336'; // Red
+                        description = 'Higher risk, extra caution advised';
+                    }
+                    
+                    // Add context-specific warnings
+                    if (timeOfDay === 'night' && safetyScore < 0.6) {
+                        description += ' • Night travel increases risk';
+                    }
+                    if (weather === 'rain' && safetyScore < 0.6) {
+                        description += ' • Rain conditions increase risk';
+                    }
+                    if (weather === 'fog' && safetyScore < 0.6) {
+                        description += ' • Fog conditions significantly increase risk';
+                    }
+                    
+                    return { level, color, description };
+                }
+                
+                /**
+                 * Calculate traffic level from route data
+                 * @param {Object} route - Route object with legs
+                 * @returns {Object} - {level: string, color: string, class: string}
+                 */
+                function calculateTrafficLevel(route) {
+                    // Estimate traffic based on route duration vs distance
+                    // In production, this would use real-time traffic data
+                    let totalDuration = 0;
+                    let totalDistance = 0;
+                    
+                    if (route.legs && route.legs.length > 0) {
+                        route.legs.forEach(leg => {
+                            totalDuration += leg.duration?.value || 0; // seconds
+                            totalDistance += leg.distance?.value || 0; // meters
+                        });
+                    }
+                    
+                    // Calculate speed (km/h)
+                    const distanceKm = totalDistance / 1000;
+                    const durationHours = totalDuration / 3600;
+                    const speedKmh = durationHours > 0 ? distanceKm / durationHours : 0;
+                    
+                    // Classify traffic level
+                    let level, color, className;
+                    if (speedKmh >= 40) {
+                        level = 'Light';
+                        color = '#4caf50';
+                        className = 'traffic-light';
+                    } else if (speedKmh >= 25) {
+                        level = 'Moderate';
+                        color = '#ff9800';
+                        className = 'traffic-moderate';
+                    } else {
+                        level = 'Heavy';
+                        color = '#f44336';
+                        className = 'traffic-heavy';
+                    }
+                    
+                    return { level, color, className, speed: Math.round(speedKmh) };
+                }
+                
+                /**
+                 * Get crime rate classification
+                 * @param {number} crimeRate - Crime rate (0-1)
+                 * @returns {Object} - {level: string, color: string, class: string}
+                 */
+                function getCrimeRateClassification(crimeRate) {
+                    const percentage = crimeRate * 100;
+                    let level, color, className;
+                    
+                    if (percentage < 3) {
+                        level = 'Low';
+                        color = '#4caf50';
+                        className = 'crime-low';
+                    } else if (percentage < 7) {
+                        level = 'Medium';
+                        color = '#ff9800';
+                        className = 'crime-medium';
+                    } else {
+                        level = 'High';
+                        color = '#f44336';
+                        className = 'crime-high';
+                    }
+                    
+                    return { level, color, className, percentage: percentage.toFixed(1) };
+                }
+                
+                /**
+                 * Display route metrics in the enhanced dashboard panel
+                 * @param {Object} route - Route object with legs
+                 * @param {string} routeType - 'fastest' or 'safest'
+                 * @param {Object} metrics - Route metrics
+                 */
+                function displayRouteMetrics(route, routeType, metrics) {
+                    const panel = document.getElementById('route-metrics-panel');
+                    const distanceEl = document.getElementById('nav-distance');
+                    const etaEl = document.getElementById('nav-eta');
+                    const routeTypeEl = document.getElementById('nav-route-type');
+                    const safetyLabelEl = document.getElementById('nav-safety-label');
+                    const safetyScoreEl = document.getElementById('nav-safety-score');
+                    const safetyIndicatorEl = document.getElementById('nav-safety-indicator');
+                    const crimeRateEl = document.getElementById('nav-crime-rate');
+                    const hotspotCountEl = document.getElementById('nav-hotspot-count');
+                    const demoBadgeEl = document.getElementById('nav-demo-badge');
+                    const routeTitleEl = document.getElementById('nav-route-title');
+                    
+                    if (!panel || !distanceEl || !etaEl) return;
+                    
+                    // Get safety score and context
+                    const safetyScore = CONFIG.currentRoute?.safetyDetails?.safety_score || 0.5;
+                    const timeOfDay = CONFIG.safetyContext.timeOfDay || 'day';
+                    const weather = CONFIG.safetyContext.weather || 'clear';
+                    
+                    // Get dynamic risk level
+                    const riskInfo = getRiskLevel(safetyScore, timeOfDay, weather);
+                    
+                    // Get crime rate from safety details
+                    // Use average_proximity_risk, crime_rate, or calculate from route analysis
+                    let crimeRate = CONFIG.currentRoute?.safetyDetails?.average_proximity_risk ||
+                                   CONFIG.currentRoute?.safetyDetails?.crime_rate;
+                    if (!crimeRate && CONFIG.currentRoute?.safetyDetails?.route_analysis) {
+                        // Calculate average from route analysis
+                        const analyses = CONFIG.currentRoute.safetyDetails.route_analysis;
+                        if (analyses.length > 0) {
+                            const totalRisk = analyses.reduce((sum, seg) => sum + (seg.proximity_risk || 0), 0);
+                            crimeRate = totalRisk / analyses.length;
+                        }
+                    }
+                    crimeRate = crimeRate || 0.05; // Default to 5% if not available
+                    const crimeInfo = getCrimeRateClassification(crimeRate);
+                    
+                    // Get hotspot count from multiple sources
+                    const hotspotCount = CONFIG.currentRoute?.hotspotCount || 
+                                       CONFIG.currentRoute?.safetyDetails?.hotspot_count ||
+                                       CONFIG.hotspotLayers?.length || 0;
+                    
+                    // Calculate ETA (add current time to duration)
+                    const now = new Date();
+                    const etaMinutes = metrics.duration.minutes;
+                    const eta = new Date(now.getTime() + etaMinutes * 60000);
+                    const etaTime = eta.toLocaleTimeString('en-US', { 
+                        hour: '2-digit', 
+                        minute: '2-digit',
+                        hour12: true 
+                    });
+                    
+                    // Check if demo mode is active
+                    const isDemoMode = CONFIG.currentRoute?.demoMode || CONFIG.demoMode.active;
+                    
+                    // Update navigation dashboard values
+                    distanceEl.textContent = `${metrics.distance.kilometers} km`;
+                    etaEl.textContent = etaTime;
+                    routeTypeEl.textContent = routeType === 'safest' ? 'Safest Route' : 'Fastest Route';
+                    safetyLabelEl.textContent = riskInfo.level;
+                    safetyLabelEl.style.background = `${riskInfo.color}1A`;
+                    safetyLabelEl.style.color = riskInfo.color;
+                    safetyScoreEl.textContent = `${Math.round(safetyScore * 100)}%`;
+                    safetyIndicatorEl.style.background = riskInfo.color;
+                    crimeRateEl.textContent = `${crimeInfo.percentage}%`;
+                    hotspotCountEl.textContent = String(hotspotCount);
+                    routeTitleEl.textContent = `${metrics.distance.kilometers} km • ${metrics.duration.minutes} min`;
+                    
+                    if (demoBadgeEl) {
+                        demoBadgeEl.style.display = isDemoMode ? 'inline-flex' : 'none';
+                    }
+                    
+                    // Show panel
+                    panel.classList.add('active');
+                }
+
+                /**
+                 * Update turn-by-turn instructions panel
+                 * @param {Object} route - Route object with turnByTurn steps
+                 */
+                function updateTurnByTurn(route) {
+                    const list = document.getElementById('turn-by-turn-list');
+                    if (!list) {
+                        return;
+                    }
+                    const steps = route.turnByTurn || [];
+                    if (!steps.length) {
+                        list.innerHTML = '<div>No steps available</div>';
+                        return;
+                    }
+
+                    const items = steps.slice(0, 12).map((step, index) => {
+                        const distanceMeters = step.distance || 0;
+                        const label = distanceMeters >= 1000
+                            ? `${(distanceMeters / 1000).toFixed(1)} km`
+                            : `${Math.round(distanceMeters)} m`;
+                        const isActive = index === CONFIG.turnIndex ? 'turn-item active' : 'turn-item';
+                        return `
+                            <div class="${isActive}">
+                                <span class="turn-badge">${index + 1}</span>
+                                <span>${step.instruction} (${label})</span>
+                            </div>
+                        `;
+                    });
+                    list.innerHTML = items.join('');
+                }
+
+                function speakInstruction(text) {
+                    if (!CONFIG.voiceEnabled || !window.speechSynthesis) {
+                        return;
+                    }
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.rate = CONFIG.voiceRate;
+                    window.speechSynthesis.speak(utterance);
+                }
+
+                function toggleVoiceGuidance() {
+                    CONFIG.voiceEnabled = !CONFIG.voiceEnabled;
+                    const status = document.getElementById('nav-voice-status');
+                    if (status) {
+                        status.textContent = CONFIG.voiceEnabled ? 'On' : 'Off';
+                    }
+                }
+
+                /**
+                 * Update traffic overlay based on route geometry (demo mode)
+                 * @param {Object} route - Route object with coordinates
+                 */
+                function updateTrafficOverlay(route) {
+                    const toggle = document.getElementById('traffic-toggle-checkbox');
+                    if (!toggle || !toggle.checked) {
+                    if (CONFIG.trafficLayer && CONFIG.map.hasLayer(CONFIG.trafficLayer)) {
+                        CONFIG.map.removeLayer(CONFIG.trafficLayer);
+                        CONFIG.trafficLayer = null;
+                    }
+                        return;
+                    }
+
+                    if (CONFIG.trafficLayer && CONFIG.map.hasLayer(CONFIG.trafficLayer)) {
+                        CONFIG.map.removeLayer(CONFIG.trafficLayer);
+                    }
+
+                    const coords = extractRouteCoordinates(route);
+                    if (!coords.length) {
+                        return;
+                    }
+
+                    const layer = L.layerGroup();
+                    for (let i = 0; i < coords.length - 1; i += 8) {
+                        const segment = coords.slice(i, i + 2);
+                        const severity = i % 3;
+                        const color = severity === 0 ? '#4caf50' : severity === 1 ? '#ff9800' : '#f44336';
+                        const line = L.polyline(segment, {
+                            color: color,
+                            weight: 4,
+                            opacity: 0.7
+                        });
+                        line.addTo(layer);
+                    }
+                    layer.addTo(CONFIG.map);
+                    CONFIG.trafficLayer = layer;
+                }
+
+                /**
+                 * Update incident alerts based on route geometry (demo mode)
+                 * @param {Object} route - Route object with coordinates
+                 */
+                function updateIncidentAlerts(route) {
+                    const list = document.getElementById('incident-list');
+                    const toggle = document.getElementById('incident-toggle-checkbox');
+                    if (!list || !toggle) {
+                        return;
+                    }
+
+                    if (!toggle.checked) {
+                        list.innerHTML = '<div>Alerts hidden</div>';
+                        if (CONFIG.incidentLayer && CONFIG.map.hasLayer(CONFIG.incidentLayer)) {
+                            CONFIG.map.removeLayer(CONFIG.incidentLayer);
+                            CONFIG.incidentLayer = null;
+                        }
+                        return;
+                    }
+
+                    const coords = extractRouteCoordinates(route);
+                    if (!coords.length) {
+                        list.innerHTML = '<div>No alerts yet</div>';
+                        return;
+                    }
+
+                    if (CONFIG.incidentLayer && CONFIG.map.hasLayer(CONFIG.incidentLayer)) {
+                        CONFIG.map.removeLayer(CONFIG.incidentLayer);
+                    }
+
+                    const alerts = [];
+                    const indexes = [Math.floor(coords.length * 0.25), Math.floor(coords.length * 0.6)];
+                    const layer = L.layerGroup();
+                    indexes.forEach((idx, i) => {
+                        const coord = coords[idx];
+                        if (!coord) return;
+                        const severity = i === 0 ? 'Moderate' : 'High';
+                        const message = i === 0 ? 'Low lighting reported' : 'Reported incident nearby';
+                        alerts.push({ severity, message });
+                        const marker = L.marker(coord, {
+                            icon: L.AwesomeMarkers.icon({
+                                icon: 'exclamation-triangle',
+                                markerColor: i === 0 ? 'orange' : 'red',
+                                prefix: 'fa'
+                            })
+                        }).bindPopup(`${severity} alert: ${message}`);
+                        marker.addTo(layer);
+                    });
+                    layer.addTo(CONFIG.map);
+                    CONFIG.incidentLayer = layer;
+
+                    list.innerHTML = alerts.map(alert => `<div>${alert.severity}: ${alert.message}</div>`).join('');
+                }
+
+                /**
+                 * Start GPS navigation tracking
+                 */
+                function startNavigation() {
+                    if (!navigator.geolocation) {
+                        showUserFriendlyError('Navigation Error', 'Geolocation is not supported in this browser.');
+                        return;
+                    }
+                    if (!/Android|iPhone|iPad|iPod|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+                        showUserFriendlyError('Mobile Recommended', 'Live GPS navigation works best on mobile. Desktop tracking is available with reduced accuracy.');
+                    }
+                    if (CONFIG.navigationActive) {
+                        return;
+                    }
+                    CONFIG.navigationActive = true;
+                    CONFIG.gpsStatus = 'Active';
+                    const gpsStatus = document.getElementById('nav-gps-status');
+                    if (gpsStatus) gpsStatus.textContent = 'Active';
+                    if (CONFIG.currentRoute?.route?.turnByTurn?.length) {
+                        CONFIG.turnIndex = 0;
+                        updateTurnByTurn(CONFIG.currentRoute.route);
+                        speakInstruction(CONFIG.currentRoute.route.turnByTurn[0].instruction);
+                    }
+
+                    CONFIG.navigationWatchId = navigator.geolocation.watchPosition(
+                        position => {
+                            const lat = position.coords.latitude;
+                            const lng = position.coords.longitude;
+                            CONFIG.lastKnownPosition = { lat, lng };
+                            updateCurrentLocationMarker(lat, lng);
+                            updateNavigationProgress(lat, lng);
+                        },
+                        error => {
+                            console.error('[RouteSystem] Geolocation error:', error);
+                            showUserFriendlyError('Navigation Error', error.message || 'Unable to access location.');
+                            CONFIG.navigationActive = false;
+                            CONFIG.gpsStatus = 'Error';
+                            const gpsStatus = document.getElementById('nav-gps-status');
+                            if (gpsStatus) gpsStatus.textContent = 'Error';
+                        },
+                        { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+                    );
+                    speakInstruction('Navigation started.');
+                }
+
+                /**
+                 * Stop GPS navigation tracking
+                 */
+                function stopNavigation() {
+                    if (CONFIG.navigationWatchId !== null) {
+                        navigator.geolocation.clearWatch(CONFIG.navigationWatchId);
+                        CONFIG.navigationWatchId = null;
+                    }
+                    CONFIG.navigationActive = false;
+                    CONFIG.gpsStatus = 'Idle';
+                    const gpsStatus = document.getElementById('nav-gps-status');
+                    if (gpsStatus) gpsStatus.textContent = 'Idle';
+                }
+
+                /**
+                 * Update current location marker
+                 */
+                function updateCurrentLocationMarker(lat, lng) {
+                    if (!CONFIG.map) {
+                        return;
+                    }
+                    if (CONFIG.currentLocationMarker) {
+                        CONFIG.map.removeLayer(CONFIG.currentLocationMarker);
+                    }
+                    CONFIG.currentLocationMarker = L.circleMarker([lat, lng], {
+                        radius: 7,
+                        color: '#2563eb',
+                        fillColor: '#60a5fa',
+                        fillOpacity: 0.9,
+                        weight: 2
+                    }).addTo(CONFIG.map);
+                }
+
+                /**
+                 * Update navigation progress, ETA, and step highlight
+                 */
+                function updateNavigationProgress(lat, lng) {
+                    const currentRoute = CONFIG.currentRoute?.route;
+                    if (!currentRoute) {
+                        return;
+                    }
+                    const coords = extractRouteCoordinates(currentRoute);
+                    if (!coords.length) {
+                        return;
+                    }
+
+                    const nearest = nearestRouteIndex(coords, lat, lng);
+                    const remainingKm = remainingDistanceKm(coords, nearest.index);
+                    const speedKmh = 30;
+                    const remainingMinutes = Math.max(1, Math.round((remainingKm / speedKmh) * 60));
+
+                    const eta = new Date(Date.now() + remainingMinutes * 60000);
+                    const etaTime = eta.toLocaleTimeString('en-US', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hour12: true
+                    });
+
+                    const etaEl = document.getElementById('nav-eta');
+                    const distanceEl = document.getElementById('nav-distance');
+                    if (etaEl) etaEl.textContent = etaTime;
+                    if (distanceEl) distanceEl.textContent = `${remainingKm.toFixed(1)} km`;
+
+                    const steps = currentRoute.turnByTurn || [];
+                    if (steps.length) {
+                        let bestStep = 0;
+                        let bestDist = Infinity;
+                        steps.forEach((step, index) => {
+                            if (!step.location) return;
+                            const dist = haversineKm(lat, lng, step.location[0], step.location[1]);
+                            if (dist < bestDist) {
+                                bestDist = dist;
+                                bestStep = index;
+                            }
+                        });
+                        const prevStep = CONFIG.turnIndex;
+                        CONFIG.turnIndex = bestStep;
+                        updateTurnByTurn(currentRoute);
+                        if (bestStep !== prevStep) {
+                            speakInstruction(steps[bestStep]?.instruction || 'Continue');
+                        }
+                    }
+
+                    // Reroute if off route beyond threshold
+                    const deviationThresholdKm = 0.25;
+                    const now = Date.now();
+                    if (nearest.distanceKm > deviationThresholdKm && now - CONFIG.lastRerouteAt > 20000) {
+                        CONFIG.lastRerouteAt = now;
+                        const startInput = document.getElementById('start-location');
+                        const endInput = document.getElementById('end-location');
+                        if (startInput && endInput && endInput.value) {
+                            startInput.value = `${lat.toFixed(5)},${lng.toFixed(5)}`;
+                            calculateRoute();
+                        }
+                    }
+
+                    updateTrafficOverlay(currentRoute);
+                    updateIncidentAlerts(currentRoute);
+                }
+
+                /**
+                 * Toggle traffic overlay
+                 */
+                function toggleTrafficOverlay() {
+                    if (CONFIG.currentRoute && CONFIG.currentRoute.route) {
+                        updateTrafficOverlay(CONFIG.currentRoute.route);
+                    }
+                }
+
+                /**
+                 * Toggle incident alerts
+                 */
+                function toggleIncidentAlerts() {
+                    if (CONFIG.currentRoute && CONFIG.currentRoute.route) {
+                        updateIncidentAlerts(CONFIG.currentRoute.route);
+                    }
+                }
+
+                /**
+                 * SOS modal handlers
+                 */
+                function openSosModal() {
+                    const modal = document.getElementById('sos-modal');
+                    if (modal) modal.style.display = 'flex';
+                }
+
+                function closeSosModal() {
+                    const modal = document.getElementById('sos-modal');
+                    if (modal) modal.style.display = 'none';
+                }
+
+                function sendSosAlert() {
+                    closeSosModal();
+                    if (CONFIG.lastKnownPosition) {
+                        console.log('[RouteSystem] SOS payload:', {
+                            position: CONFIG.lastKnownPosition,
+                            routeType: CONFIG.currentRoute?.routeType,
+                            safetyScore: CONFIG.currentRoute?.safetyDetails?.safety_score
+                        });
+                    }
+                    const toast = document.getElementById('sos-toast');
+                    if (toast) {
+                        toast.style.display = 'block';
+                        setTimeout(() => {
+                            toast.style.display = 'none';
+                        }, 2500);
+                    }
+                }
+
+                /**
+                 * Toggle turn-by-turn visibility
+                 */
+                function toggleTurnByTurn() {
+                    const list = document.getElementById('turn-by-turn-list');
+                    const button = document.querySelector('#route-metrics-panel .nav-card button');
+                    if (!list || !button) {
+                        return;
+                    }
+                    const isHidden = list.style.display === 'none';
+                    list.style.display = isHidden ? 'grid' : 'none';
+                    button.textContent = isHidden ? 'Hide' : 'Show';
+                }
+                
+                /**
+                 * Close metrics panel
+                 */
+                function closeMetricsPanel() {
+                    const panel = document.getElementById('route-metrics-panel');
+                    if (panel) panel.classList.remove('active');
+                }
+                
+                // ====================================================================
+                // Main Route Calculation Function
+                // ====================================================================
+                
+                /**
+                 * Update safety context from UI controls
+                 */
+                function updateSafetyContext() {
+                    const timeSelect = document.getElementById('time-of-day');
+                    const weatherSelect = document.getElementById('weather-condition');
+                    
+                    if (timeSelect) {
+                        CONFIG.safetyContext.timeOfDay = timeSelect.value;
+                        console.log('[RouteSystem] Time of day updated:', CONFIG.safetyContext.timeOfDay);
+                    }
+                    
+                    if (weatherSelect) {
+                        CONFIG.safetyContext.weather = weatherSelect.value;
+                        console.log('[RouteSystem] Weather updated:', CONFIG.safetyContext.weather);
+                    }
+                    
+                    // Update current selection display
+                    updateCurrentSelectionDisplay();
+                }
+                
+                /**
+                 * Update current selection display
+                 */
+                function updateCurrentSelectionDisplay() {
+                    const display = document.getElementById('current-selection-display');
+                    const timeIcon = document.getElementById('time-icon');
+                    const timeValue = document.getElementById('time-value');
+                    const weatherIcon = document.getElementById('weather-icon');
+                    const weatherValue = document.getElementById('weather-value');
+                    
+                    if (!display) return;
+                    
+                    // Update time display
+                    if (timeIcon && timeValue) {
+                        const isDay = CONFIG.safetyContext.timeOfDay === 'day';
+                        timeIcon.className = 'current-selection-icon ' + (isDay ? 'day' : 'night');
+                        timeIcon.textContent = isDay ? '☀️' : '🌙';
+                        timeValue.textContent = isDay ? 'Day' : 'Night';
+                    }
+                    
+                    // Update weather display
+                    if (weatherIcon && weatherValue) {
+                        const weather = CONFIG.safetyContext.weather;
+                        weatherIcon.className = 'current-selection-icon ' + weather;
+                        const weatherIcons = {
+                            clear: '☀️',
+                            rain: '🌧️',
+                            fog: '🌫️'
+                        };
+                        const weatherLabels = {
+                            clear: 'Clear',
+                            rain: 'Rain',
+                            fog: 'Fog'
+                        };
+                        weatherIcon.textContent = weatherIcons[weather] || '☀️';
+                        weatherValue.textContent = weatherLabels[weather] || 'Clear';
+                    }
+                    
+                    // Show display
+                    display.classList.add('active');
+                }
+                
+                /**
+                 * Main function to calculate route based on selected type
+                 * Includes comprehensive validation and error handling
+                 */
+                async function calculateRoute() {
+                    console.log('[RouteSystem] ===== Route Calculation Started =====');
+                    
+                    // Update safety context from UI
+                    updateSafetyContext();
+                    
+                    // Get input elements
+                    const startInput = document.getElementById('start-location');
+                    const endInput = document.getElementById('end-location');
+                    const calculateBtn = document.getElementById('calculate-route-btn');
+                    
+                    if (!startInput || !endInput) {
+                        console.error('[RouteSystem] Location input elements not found');
+                        showUserFriendlyError(
+                            'UI Error',
+                            'Location input fields not found. Please refresh the page.'
+                        );
+                        return;
+                    }
+                    
+                    // Get route type
+                    const routeType = getSelectedRouteType();
+                    console.log('[RouteSystem] Selected route type:', routeType);
+                    console.log('[RouteSystem] Safety context:', CONFIG.safetyContext);
+                    
+                    // Disable button during calculation
+                    if (calculateBtn) {
+                        calculateBtn.disabled = true;
+                        calculateBtn.textContent = 'Calculating...';
+                    }
+                    
+                    // Parse and validate locations
+                    const origin = parseLocation(startInput.value, 'start location');
+                    const destination = parseLocation(endInput.value, 'destination');
+                    
+                    // Validate locations before proceeding
+                    if (!validateLocation(origin, 'start location')) {
+                        if (calculateBtn) {
+                            calculateBtn.disabled = false;
+                            calculateBtn.textContent = 'Calculate Route';
+                        }
+                        return;
+                    }
+                    
+                    if (!validateLocation(destination, 'destination')) {
+                        if (calculateBtn) {
+                            calculateBtn.disabled = false;
+                            calculateBtn.textContent = 'Calculate Route';
+                        }
+                        return;
+                    }
+                    
+                    // Additional validation: ensure origin and destination are different
+                    if (typeof origin === 'object' && typeof destination === 'object') {
+                        const distance = Math.sqrt(
+                            Math.pow(origin.lat - destination.lat, 2) +
+                            Math.pow(origin.lng - destination.lng, 2)
+                        );
+                        if (distance < 0.0001) { // Very close coordinates (approximately same location)
+                            showUserFriendlyError(
+                                'Same Location',
+                                'Start and destination locations are the same. Please enter different locations.'
+                            );
+                            if (calculateBtn) {
+                                calculateBtn.disabled = false;
+                                calculateBtn.textContent = 'Calculate Route';
+                            }
+                            return;
+                        }
+                    }
+                    
+                    showLoading();
+                    
+                    try {
+                        const bundle = await calculateRoutesBundle(origin, destination);
+                        const fastestData = {
+                            route: bundle.fastest.route,
+                            metrics: bundle.fastest.metrics,
+                            safetyDetails: bundle.fastest.safetyDetails
+                        };
+                        const safestData = {
+                            route: bundle.safest.route,
+                            metrics: bundle.safest.metrics,
+                            safetyDetails: bundle.safest.safetyDetails
+                        };
+
+                        const routeData = routeType === 'safest'
+                            ? { ...safestData, routeType: 'safest', alternatives: bundle.alternatives, demoMode: bundle.demoMode }
+                            : { ...fastestData, routeType: 'fastest', alternatives: bundle.alternatives, demoMode: bundle.demoMode };
+
+                        console.log('[RouteSystem] ✅ Route bundle calculated successfully');
+                        console.log('[RouteSystem] Safety context applied:', CONFIG.safetyContext);
+                        
+                        // Display both fastest and safest routes
+                        displayRouteSet({
+                            fastest: fastestData,
+                            safest: safestData,
+                            selectedType: routeType,
+                            alternatives: bundle.alternatives
+                        });
+                        
+                        // Store safety details if available
+                        if (routeData.safetyDetails) {
+                            CONFIG.currentRoute.safetyDetails = routeData.safetyDetails;
+                            // Extract hotspot count from safety details if available
+                            if (routeData.safetyDetails.hotspot_count !== undefined) {
+                                CONFIG.currentRoute.hotspotCount = routeData.safetyDetails.hotspot_count;
+                            }
+                        }
+                        if (routeData.alternatives) {
+                            CONFIG.currentRoute.alternatives = routeData.alternatives;
+                        }
+                        
+                        // Store demo mode flag
+                        if (routeData.demoMode) {
+                            CONFIG.currentRoute.demoMode = true;
+                        }
+                        
+                        // Store context for display
+                        CONFIG.currentRoute.safetyContext = {
+                            timeOfDay: CONFIG.safetyContext.timeOfDay,
+                            weather: CONFIG.safetyContext.weather
+                        };
+                        
+                        // Update metrics display immediately
+                        displayRouteMetrics(routeData.route, routeData.routeType, routeData.metrics);
+                        
+                        // Close any error messages
+                        closeErrorMessage();
+                        
+                        console.log('[RouteSystem] ===== Route Calculation Completed Successfully =====');
+                        
+                    } catch (error) {
+                        console.error('[RouteSystem] Route calculation error:', error);
+                        showUserFriendlyError('Route Calculation Failed', error.message);
+                    } finally {
+                        hideLoading();
+                        if (calculateBtn) {
+                            calculateBtn.disabled = false;
+                            calculateBtn.textContent = 'Calculate Route';
+                        }
+                    }
+                }
+                
+                // ====================================================================
+                // Route Type Selection Functions
+                // ====================================================================
+                
+                /**
+                 * Get currently selected route type
+                 * @returns {string} - 'fastest' or 'safest'
+                 */
+                window.getSelectedRouteType = function() {
+                    const selected = document.querySelector('input[name="route-type"]:checked');
+                    return selected ? selected.value : 'safest';
+                };
+                
+                /**
+                 * Set route type programmatically
+                 * @param {string} type - 'fastest' or 'safest'
+                 */
+                window.setRouteType = function(type) {
+                    const input = document.querySelector(`input[name="route-type"][value="${type}"]`);
+                    if (input) {
+                        input.checked = true;
+                        input.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                };
+                
+                /**
+                 * Recalculate route when type changes
+                 */
+                const routeInputs = document.querySelectorAll('input[name="route-type"]');
+                routeInputs.forEach(input => {
+                    input.addEventListener('change', function() {
+                        const routeType = this.value;
+                        console.log('[RouteSystem] Route type changed to:', routeType);
+                        // Recalculate route if we have current route
+                        if (CONFIG.currentRoute) {
+                            calculateRoute();
+                        }
+                    });
+                });
+                
+                /**
+                 * Update route when safety context changes
+                 */
+                const timeSelect = document.getElementById('time-of-day');
+                const weatherSelect = document.getElementById('weather-condition');
+                
+                if (timeSelect) {
+                    timeSelect.addEventListener('change', function() {
+                        console.log('[RouteSystem] Time of day changed to:', this.value);
+                        updateSafetyContext();
+                        // Reload hotspots with new time context
+                        if (CONFIG.currentRoute && CONFIG.map) {
+                            const bounds = CONFIG.map.getBounds();
+                            loadAndDisplayHotspots(bounds);
+                        }
+                        // Recalculate route if we have current route
+                        if (CONFIG.currentRoute) {
+                            console.log('[RouteSystem] Recalculating route with new time of day...');
+                            calculateRoute();
+                        }
+                    });
+                }
+                
+                if (weatherSelect) {
+                    weatherSelect.addEventListener('change', function() {
+                        console.log('[RouteSystem] Weather changed to:', this.value);
+                        updateSafetyContext();
+                        // Recalculate route if we have current route
+                        if (CONFIG.currentRoute) {
+                            console.log('[RouteSystem] Recalculating route with new weather...');
+                            calculateRoute();
+                        }
+                    });
+                }
+                
+                // ====================================================================
+                // Expose functions globally
+                // ====================================================================
+                window.calculateRoute = calculateRoute;
+                window.closeMetricsPanel = closeMetricsPanel;
+                window.closeErrorMessage = closeErrorMessage;
+                window.toggleHotspots = toggleHotspots;
+                window.closeDemoModeIndicator = closeDemoModeIndicator;
+                window.toggleTrafficOverlay = toggleTrafficOverlay;
+                window.toggleIncidentAlerts = toggleIncidentAlerts;
+                window.openSosModal = openSosModal;
+                window.closeSosModal = closeSosModal;
+                window.sendSosAlert = sendSosAlert;
+                window.toggleTurnByTurn = toggleTurnByTurn;
+                window.startNavigation = startNavigation;
+                window.stopNavigation = stopNavigation;
+                window.toggleVoiceGuidance = toggleVoiceGuidance;
+                
+                // ====================================================================
+                // Demo Mode Status Check
+                // ====================================================================
+                
+                /**
+                 * Check if demo mode is active
+                 * @returns {boolean} - True if demo mode is active
+                 */
+                window.isDemoMode = function() {
+                    return CONFIG.demoMode.active;
+                };
+                
+                /**
+                 * Get demo mode reason
+                 * @returns {string|null} - Reason for demo mode or null
+                 */
+                window.getDemoModeReason = function() {
+                    return CONFIG.demoMode.reason;
+                };
+                
+                // ====================================================================
+                // Initialize on page load
+                // ====================================================================
+                
+                /**
+                 * Initialize route system when DOM is ready
+                 */
+                function initializeRouteSystem() {
+                    console.log('[RouteSystem] Initializing route calculation system...');
+                    console.log('[RouteSystem] Document ready state:', document.readyState);
+                    console.log('[RouteSystem] OSRM routing uses direct HTTP requests - no external init needed');
+                    initializeMapClickSelection();
+                    console.log('[RouteSystem] Route calculation system initialization complete');
+                }
+                
+                // Initialize when DOM is ready
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', initializeRouteSystem);
+                } else {
+                    // DOM already loaded
+                    initializeRouteSystem();
+                }
+                
+                // Initialize current selection display
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', function() {
+                        updateSafetyContext();
+                        // Load initial hotspots when map is ready
+                        setTimeout(() => {
+                            if (CONFIG.map) {
+                                const bounds = CONFIG.map.getBounds();
+                                if (bounds.isValid()) {
+                                    loadAndDisplayHotspots(bounds);
+                                }
+                            }
+                        }, 1000);
+                    });
+                } else {
+                    updateSafetyContext();
+                    // Load initial hotspots when map is ready
+                    setTimeout(() => {
+                        if (CONFIG.map) {
+                            const bounds = CONFIG.map.getBounds();
+                            if (bounds.isValid()) {
+                                loadAndDisplayHotspots(bounds);
+                            }
+                        }
+                    }, 1000);
+                }
+                
+                console.log('[RouteSystem] Route calculation system script loaded');
+            })();
+        
+</script>
+</html>

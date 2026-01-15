@@ -1,0 +1,13 @@
+# Bengaluru-based sample data
+# Safety zones and risk areas for women's safety
+road_id,is_forest_area,is_safety_zone,is_busy_area,road_blocks,lighting_score,police_presence
+BLR_001,0,1,1,0,0.85,0.8
+BLR_002,0,0,1,0,0.65,0.6
+BLR_003,1,0,0,1,0.35,0.4
+BLR_004,0,1,1,0,0.90,0.85
+BLR_005,0,0,1,0,0.70,0.65
+BLR_006,0,0,1,0,0.60,0.55
+BLR_007,1,0,0,0,0.40,0.45
+BLR_008,0,1,1,0,0.80,0.75
+BLR_009,0,0,1,0,0.65,0.60
+BLR_010,0,0,1,1,0.55,0.50

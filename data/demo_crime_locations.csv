@@ -1,0 +1,13 @@
+# Demo Crime Locations for Bengaluru
+# This is a DEMO dataset showing crime hotspots
+# location_name,latitude,longitude,crime_type,crime_rate,description
+Industrial Area North,13.0123,77.5234,Theft,0.85,"High theft area - avoid at night"
+Old Market Area,12.9654,77.6123,Harassment,0.75,"Crowded area with harassment incidents"
+Warehouse District,12.9234,77.6543,Robbery,0.80,"Industrial area with robbery cases"
+Dark Street Area,12.9456,77.6789,Assault,0.70,"Poorly lit area - avoid after dark"
+Parking Lot Zone,12.9789,77.5890,Vehicle Theft,0.65,"High vehicle theft area"
+Market Square,12.9567,77.6234,Harassment,0.60,"Busy market with harassment reports"
+Residential Safe Zone,12.9345,77.6123,Low,0.15,"Well-lit residential area - very safe"
+Police Station Area,12.9678,77.5987,Low,0.10,"Area near police station - safest"
+Shopping Mall Zone,12.9123,77.6456,Low,0.20,"Commercial area with security - safe"
+Tech Park Area,12.9234,77.6678,Low,0.25,"IT area with good security - safe"

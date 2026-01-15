@@ -1,0 +1,16 @@
+# Python 3.10+ must be installed before running this project
+numpy
+pandas
+scikit-learn
+xgboost
+geopandas
+shapely
+osmnx
+networkx
+matplotlib
+joblib
+folium
+flask
+flask-cors
+
+    

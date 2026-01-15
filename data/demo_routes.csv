@@ -1,0 +1,13 @@
+# Demo Routes for Bengaluru Safe Route System
+# This is a DEMO dataset showing different route safety levels
+# route_id,start_location,end_location,safety_level,crime_rate,accident_rate,distance_km,time_minutes,description
+route_1,JP Nagar,Kempegowda International Airport,high_crime,0.85,0.70,35.2,45,"High crime route through industrial areas"
+route_2,Indiranagar,Whitefield,moderate,0.55,0.45,18.5,28,"Moderate safety route with some traffic"
+route_3,Koramangala,Electronic City,safest,0.25,0.20,12.8,20,"Safest route with good lighting and police presence"
+route_4,MG Road,UB City,moderate,0.50,0.40,3.2,8,"Short route through city center"
+route_5,HSR Layout,Bellandur,high_crime,0.75,0.65,8.5,15,"High crime route with poor lighting"
+route_6,Banashankari,Jayanagar,safest,0.20,0.15,5.3,12,"Very safe residential route"
+route_7,Hebbal,Yeshwanthpur,moderate,0.60,0.50,15.2,22,"Moderate route with mixed areas"
+route_8,Marathahalli,KR Puram,high_crime,0.80,0.70,22.1,35,"High crime industrial route"
+route_9,Basavanagudi,Lalbagh,safest,0.15,0.10,2.1,5,"Safest short route through park area"
+route_10,Malleshwaram,Yeshwanthpur,moderate,0.45,0.35,6.8,14,"Moderate route with good connectivity"

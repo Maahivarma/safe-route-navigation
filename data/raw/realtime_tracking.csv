@@ -1,0 +1,14 @@
+# Bengaluru-based sample data
+# Real-time vehicle tracking data (Rapido, Auto, etc.)
+# This simulates real-time vehicle positions and destinations
+vehicle_id,vehicle_type,current_road_id,destination_road_id,timestamp,is_suspicious
+VEH_001,rapido,BLR_001,BLR_005,2026-01-09 12:00:00,0
+VEH_002,auto,BLR_003,BLR_007,2026-01-09 12:00:00,1
+VEH_003,rapido,BLR_002,BLR_008,2026-01-09 12:00:00,0
+VEH_004,auto,BLR_004,BLR_001,2026-01-09 12:00:00,0
+VEH_005,rapido,BLR_006,BLR_010,2026-01-09 12:00:00,0
+VEH_006,auto,BLR_005,BLR_003,2026-01-09 12:00:00,1
+VEH_007,rapido,BLR_007,BLR_009,2026-01-09 12:00:00,0
+VEH_008,auto,BLR_008,BLR_002,2026-01-09 12:00:00,0
+VEH_009,rapido,BLR_009,BLR_004,2026-01-09 12:00:00,0
+VEH_010,auto,BLR_010,BLR_006,2026-01-09 12:00:00,1

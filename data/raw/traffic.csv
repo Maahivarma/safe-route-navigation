@@ -1,0 +1,12 @@
+# Bengaluru-based sample data
+road_id,accident_rate,congestion_score
+BLR_001,0.022,0.68
+BLR_002,0.045,0.92
+BLR_003,0.014,0.51
+BLR_004,0.058,0.95
+BLR_005,0.031,0.78
+BLR_006,0.052,0.89
+BLR_007,0.019,0.62
+BLR_008,0.039,0.84
+BLR_009,0.027,0.71
+BLR_010,0.048,0.87
